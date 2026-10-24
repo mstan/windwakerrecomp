@@ -73,6 +73,7 @@ py tools/ww.py annotate --work-root G:/Temp/windwaker --extracted G:/Temp/windwa
 py tools/ww.py symbol 0x80003140 --work-root G:/Temp/windwaker
 py tools/ww.py symbol 0 --module 7 --section .text --work-root G:/Temp/windwaker
 py tools/ww.py misses --work-root G:/Temp/windwaker --session first-boot
+py tools/qa_boot.py --work-root G:/Temp/windwaker --bios F:/firmware --disc F:/games/GZLE01.iso --session boot-observation
 py -m unittest discover -s tests -v
 ```
 
@@ -86,3 +87,10 @@ unannotated; no guessed heap address or stale placement is imported.
 These annotations describe the original binaries. They do not establish that
 every decompiled C function currently matches, promote data to code, or
 authorize an HLE replacement from a name alone.
+
+`qa_boot.py` retains field-counted original framebuffer captures, CPU/VI/XFB
+liveness, audio counters, actual native-title activation logs and actual REL
+binding evidence. It uses a fresh disposable session/card, muted output and
+the real GPU. Optional `--inputs` accepts only controller states. Its debug
+checkpoints perturb timing, so this route does not establish sustained speed
+or gameplay merely by reaching an image.
