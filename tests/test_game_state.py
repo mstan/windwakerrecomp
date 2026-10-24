@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from annotations import Index
-from game_state import layout, observe
+from game_state import counter_addresses, counters, layout, observe
 
 
 class GameObservationTests(unittest.TestCase):
@@ -62,6 +62,20 @@ class GameObservationTests(unittest.TestCase):
         self.index.modules[0]["symbols"][0]["size"] = 4
         with self.assertRaisesRegex(ValueError, "extent"):
             observe(self.index, self.offsets, self.read)
+
+    def test_loop_counter_identity_and_uint32_values(self):
+        self.index.modules[0]["symbols"] += [
+            {"name": "g_Counter", "kind": "object", "start": self.base + 0x100,
+             "size": 12, "source_units": ["SSystem/SComponent/c_counter.cpp"]},
+            {"name": "frame$123", "kind": "object", "start": self.base + 0x200,
+             "size": 4, "source_units": ["m_Do/m_Do_main.cpp"]}]
+        addresses = counter_addresses(self.index, self.offsets)
+        struct.pack_into(">I", self.ram, 0x100, 0xFFFFFFFF)
+        struct.pack_into(">I", self.ram, 0x200, 100)
+        self.assertEqual(counters(addresses, self.read), {"framework_frames": 0xFFFFFFFF, "main_loops": 100})
+        self.index.modules[0]["symbols"][-1]["source_units"] = ["different.cpp"]
+        with self.assertRaisesRegex(ValueError, "unique"):
+            counter_addresses(self.index, self.offsets)
 
 
 if __name__ == "__main__":

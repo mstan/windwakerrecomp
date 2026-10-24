@@ -9,7 +9,7 @@ import time
 
 from annotations import PROFILE, ROOT, Index
 from ww import framework, live_bindings
-from game_state import layout, observe
+from game_state import counter_addresses, counters, layout, observe
 
 
 def main():
@@ -47,6 +47,7 @@ def main():
         raise ValueError("Annotation differs from completed title build")
     index = Index(json.loads(annotation.read_text()))
     offsets = layout()
+    addresses = counter_addresses(index, offsets)
     observations = []
     recipe = json.loads(a.inputs.read_text()) if a.inputs else []
     allowed = {"field", "stick_x", "stick_y", "substick_x", "substick_y", "buttons", "trigger_l", "trigger_r"}
@@ -99,6 +100,7 @@ def main():
                         raise ValueError("Truncated title observation")
                     return blob
                 observation["game_state"] = observe(index, offsets, read_memory)
+                observation["game_counters"] = counters(addresses, read_memory)
             except (KeyError, ValueError) as error:
                 observation["game_state_unavailable"] = str(error)
             try:

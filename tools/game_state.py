@@ -13,7 +13,9 @@ from annotations import PROFILE, ROOT, checked_checkout
 def layout(decomp: Path = ROOT / "third_party/tww"):
     checked_checkout(decomp, PROFILE["annotation_commit"])
     paths = {"game": "include/d/d_com_inf_game.h", "actor": "include/f_op/f_op_actor.h",
-             "stage": "include/d/d_stage.h"}
+             "stage": "include/d/d_stage.h", "counter": "include/SSystem/SComponent/c_counter.h",
+             "counter_update": "src/SSystem/SComponent/c_counter.cpp",
+             "game_loop": "src/f_ap/f_ap_game.cpp", "main_loop": "src/m_Do/m_Do_main.cpp"}
     headers = {key: (decomp / path).read_text(encoding="utf-8") for key, path in paths.items()}
     def member(text, name):
         matches = re.findall(r"/\*\s*(0x[\dA-Fa-f]+)\s*\*/[^\r\n]*\b" + re.escape(name) + r"\s*[;\[]", text)
@@ -32,9 +34,32 @@ def layout(decomp: Path = ROOT / "third_party/tww"):
             "actor_room": member(actor_place, "roomNo"),
             "stage_name": member(start_stage, "mName"), "stage_point": member(start_stage, "mPoint"),
             "stage_room": member(start_stage, "mRoomNo"), "stage_layer": member(start_stage, "mLayer"),
+            "counter0": member(headers["counter"], "mCounter0"),
             "provenance": {"commit": PROFILE["annotation_commit"],
                 "sources_sha256": {paths[k]: hashlib.sha256((decomp / paths[k]).read_bytes()).hexdigest() for k in paths},
                 "basis": "decomp member-offset annotations; observed values are not a gameplay pass"}}
+
+
+def counter_addresses(index, offsets):
+    symbols = index.modules[0]["symbols"]
+    counter = [s for s in symbols if s["name"] == "g_Counter" and s["kind"] == "object"
+               and s["size"] >= offsets["counter0"] + 4
+               and s["source_units"] == ["SSystem/SComponent/c_counter.cpp"]]
+    main = [s for s in symbols if re.fullmatch(r"frame\$\d+", s["name"]) and s["kind"] == "object"
+            and s["size"] == 4 and s["source_units"] == ["m_Do/m_Do_main.cpp"]]
+    if len(counter) != 1 or len(main) != 1:
+        raise ValueError("Missing unique annotated game-loop counters")
+    return {"framework_frames": counter[0]["start"] + offsets["counter0"], "main_loops": main[0]["start"]}
+
+
+def counters(addresses, read_memory):
+    result = {}
+    for name, address in addresses.items():
+        value = read_memory(address, 4)
+        if len(value) != 4:
+            raise ValueError("Truncated game-loop counter")
+        result[name] = int.from_bytes(value, "big")
+    return result
 
 
 def observe(index, offsets, read_memory):

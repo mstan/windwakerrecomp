@@ -101,3 +101,17 @@ come directly from the pinned decomp header annotations, with source hashes.
 Invalid pointers, out-of-range members and nonfinite positions are rejected.
 These values support movement checks; they do not substitute for testing input,
 collision, transitions or saving.
+
+`tools/measure.py` attaches to a running **paced** session and measures actual
+game-framework updates (`g_Counter`, incremented by `fapGm_Execute`) and main
+loop iterations separately from VI/XFB/host presentation. For example:
+
+```powershell
+py tools/measure.py --work-root G:/Temp/windwaker --session playtest --label outset --port 4381 --seconds 600
+# After closing that runner, finalize its buffered frame times/native journal:
+py tools/measure.py --work-root G:/Temp/windwaker --session playtest --label outset --finalize
+```
+
+It records audio delivery/underruns, query overhead and host frame-time tails.
+Measurements alone do not prove representative gameplay or persistence. The
+final native journal and route evidence must also support those claims.
