@@ -57,7 +57,7 @@ py tools/ww.py run --work-root G:/Temp/windwaker --bios F:/firmware --disc F:/ga
 Sessions retain actual logs, CPU misses/code-page identities, audio captures
 and frame times. Memory cards and SRAM currently live in the chosen session;
 preserve those files and reuse the same owner-playtest session for that card.
-Do not copy or overwrite an existing card to create a fixture.
+Copy a card to a fresh test session when creating a fixture; preserve its source.
 
 ## Decomp annotations
 

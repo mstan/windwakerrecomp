@@ -5,6 +5,8 @@ import argparse
 import json
 from pathlib import Path
 import re
+import shutil
+import socket
 import time
 
 from annotations import PROFILE, ROOT, Index
@@ -19,10 +21,11 @@ def main():
     p.add_argument("--bios", type=Path, required=True)
     p.add_argument("--disc", type=Path, required=True)
     p.add_argument("--session", required=True)
-    p.add_argument("--port", type=int, default=45480)
+    p.add_argument("--port", type=int, default=0, help="Local diagnostics port; zero asks the OS for an available port")
     p.add_argument("--fields", type=int, nargs="+", default=[120, 600, 1200, 2400])
     p.add_argument("--timeout", type=float, default=300)
     p.add_argument("--inputs", type=Path, help="JSON array of field-counted controller states")
+    p.add_argument("--card-fixture", type=Path, help="Copy a raw card into this fresh disposable session; preserve its source")
     cpu = p.add_mutually_exclusive_group()
     cpu.add_argument("--strict", dest="coverage", action="store_false")
     cpu.add_argument("--coverage", dest="coverage", action="store_true")
@@ -54,6 +57,25 @@ def main():
     for item in recipe:
         if set(item) - allowed or "field" not in item:
             raise ValueError("Input recipe may contain only controller states and VI fields")
+    # Windows can reserve whole port ranges. Fail/select before copying a
+    # fixture; the machine launcher will recheck immediately before startup.
+    with socket.socket() as check:
+        check.bind(("127.0.0.1", a.port))
+        a.port = check.getsockname()[1]
+    print(f"Diagnostics port: {a.port}", flush=True)
+    if a.card_fixture:
+        source = a.card_fixture.resolve(strict=True)
+        if not source.is_file() or source.stat().st_size not in {512*1024 << n for n in range(6)}:
+            raise ValueError("Expected a supported raw GameCube memory-card image")
+        data = work / "sessions" / a.session
+        data.mkdir(parents=True)
+        destination = data / "MemoryCardA.raw"
+        shutil.copyfile(source, destination)
+        source_hash, copy_hash = digest(source), digest(destination)
+        if source_hash != copy_hash:
+            raise ValueError("Card fixture copy differs from source")
+        write_json(data / "card-fixture.json", {"source": str(source), "source_sha256": source_hash,
+                   "initial_copy_sha256": copy_hash, "source_is_read_only_input": True})
 
     def coordinate(process, data):
         def wait_for(predicate, description):
@@ -125,6 +147,7 @@ def main():
     activations = re.findall(r"\[aot-title\] activated @ (0x[\dA-Fa-f]+) after live-byte verification", log)
     bindings = re.findall(r"\[native-rel\] bound (\S+) id=(\d+) section=(\d+) at=(0x[\dA-Fa-f]+) bytes=(\d+)", log)
     write_json(data / "route.json", {"fields": a.fields, "inputs": recipe,
+               "debug_port": a.port,
                "boot_route": PROFILE["boot_route"], "annotation_commit": PROFILE["annotation_commit"],
                "observed_native_title_activations": activations,
                "observed_native_rel_bindings": [dict(name=n, module_id=int(m), section=int(s), address=pc, size=int(size))
