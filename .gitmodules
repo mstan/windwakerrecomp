@@ -1,0 +1,6 @@
+[submodule "gcnllr"]
+	path = gcnllr
+	url = git@github.com:mstan/gcnllr.git
+[submodule "third_party/tww"]
+	path = third_party/tww
+	url = https://github.com/zeldaret/tww.git

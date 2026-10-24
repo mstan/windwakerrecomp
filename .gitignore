@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+/local.json
+/work/
+/build/
+/media/
+/annotations/generated/
+*.iso
+*.gcm
+*.dol
+*.rel
+*.raw
+*.sav
+*.gpr
+*.rep/

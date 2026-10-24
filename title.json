@@ -1,0 +1,11 @@
+{
+  "name": "The Legend of Zelda: The Wind Waker",
+  "disc_id": "GZLE01",
+  "revision": 0,
+  "disc_sha256": "ec2d4ee790f48bee3d4c10feed166370df895f474e8db3f9af3b16ee001436df",
+  "dol_sha256": "680e347ef8c77739165908cc6a375e5af714f354494daca17a1c34e53c275bec",
+  "framework_commit": "aaaeea48b969b5950ca21e1022731af8def09b77",
+  "annotation_commit": "98153338b05ed71e7cf36537759cb67895898bf9",
+  "annotation_config": "config/GZLE01/config.yml",
+  "boot_route": "real-reset-ipl-retail-apploader-dol-rel"
+}
