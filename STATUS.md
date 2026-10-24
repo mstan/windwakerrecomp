@@ -16,11 +16,13 @@
   ambiguity, live loader bindings, corrupt extents and incompatible REL layouts.
 - Boot observations include actual stage/room and player position reads using
   the verified global symbol and pinned decomp member-offset annotations.
-  This has not yet qualified gameplay; invalid state is reported explicitly.
+  Invalid state is reported explicitly; controller movement has since been
+  observed on Outset as recorded below.
 - Cadence tooling reads actual main-loop/game-framework counters derived from
   decomp symbols and source annotations, separately from VI/XFB/host presents.
   Finalization waits for closed frame-time logs and complete native journals.
-  No game performance measurement has been taken yet.
+  Full 3D measurements below fail the normal-speed gate. Frame-gap reporting
+  uses the game's 30 Hz update period, with separate 50/66.7 ms counts.
 - Integrated native CPU build completed. `ww-integrated002` executes real
   reset/BS1 DMA, retail apploader and native DOL activation at `0x80003140`,
   then binds the guest-loaded native `f_pc_profile_lst` REL. Its complete CPU
@@ -49,8 +51,22 @@
   card. It executes 788,832,502 AOT-native DSP instructions with zero DSP
   interpreter instructions/misses and a complete DSP journal, alongside zero
   CPU fallback/misses through field 3300. This is file creation, not saved
-  gameplay/reload acceptance. No gameplay, audible quality or sustained
-  normal-speed qualification is claimed yet.
+  gameplay/reload acceptance.
+- `ww-play012` reaches controllable Outset through the actual new-game story.
+  Primary-stick input changes Link's observed position and orientation. Native
+  pause / Save / Yes reports success. Complete CPU and DSP journals show zero
+  interpreter execution and misses, with 5,446,832,680 native DSP instructions.
+  `ww-strict013` restarts the strict CPU build from that card, recognizes the
+  saved file `A` and returns directly to controllable Outset without the intro.
+- Full 3D gameplay speed **fails**: the stopped `ww-strict013` attempt measures
+  13.28 game updates/sec, 26.54 VI fields/sec and 14,165 audio frames/sec over
+  190.49 seconds, with 13,524 underruns. The 30-second opening story held 29.99
+  game updates/sec with zero underruns, but does not qualify heavier gameplay.
+  CPU dispatch, older translation and synchronous service costs are being
+  profiled. A larger execution quantum alone stays near 12 updates/sec and is
+  not adopted as a speed fix. Experimental donor-native CPU integration is in
+  progress, not yet pinned or qualified here. No ten-minute normal-speed or
+  audible-quality acceptance is claimed.
 
 Local private artifacts remain under `G:/Temp/Codex/gcnllr`. The original disc
 is preserved in the archived checkout's `media/GZLE01.iso`; it is not copied

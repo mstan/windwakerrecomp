@@ -22,7 +22,9 @@ def finalized_frames(data, first, last):
     result = {"samples": len(intervals), "source": "closed runner CSV"}
     if intervals:
         result.update(mean_ms=statistics.mean(intervals), p99_ms=sorted(intervals)[int(.99*(len(intervals)-1))],
-                      maximum_ms=max(intervals), gaps_over_25ms=sum(t > 25 for t in intervals))
+                      maximum_ms=max(intervals), reference_game_hz=30,
+                      intervals_over_50ms=sum(t > 50 for t in intervals),
+                      intervals_over_66_7ms=sum(t > 1000/15 for t in intervals))
     return result
 
 
