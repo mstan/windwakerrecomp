@@ -26,6 +26,8 @@ def main():
     p.add_argument("--timeout", type=float, default=300)
     p.add_argument("--inputs", type=Path, help="JSON array of field-counted controller states")
     p.add_argument("--card-fixture", type=Path, help="Copy a raw card into this fresh disposable session; preserve its source")
+    p.add_argument("--dsp", choices=("lle", "aot"), default="lle",
+                   help="Select an already built DSP artifact; AOT requires game microcode coverage")
     cpu = p.add_mutually_exclusive_group()
     cpu.add_argument("--strict", dest="coverage", action="store_false")
     cpu.add_argument("--coverage", dest="coverage", action="store_true")
@@ -53,10 +55,17 @@ def main():
     addresses = counter_addresses(index, offsets)
     observations = []
     recipe = json.loads(a.inputs.read_text()) if a.inputs else []
-    allowed = {"field", "stick_x", "stick_y", "substick_x", "substick_y", "buttons", "trigger_l", "trigger_r"}
+    # The field-scheduling API currently accepts the primary stick/buttons.
+    # Do not silently accept C-stick/triggers that it cannot schedule yet.
+    allowed = {"field", "stick_x", "stick_y", "buttons"}
     for item in recipe:
         if set(item) - allowed or "field" not in item:
             raise ValueError("Input recipe may contain only controller states and VI fields")
+        # The debug API requires a complete primary stick/button state.
+        # A sparse button-only recipe means neutral axes, not absent fields.
+        item.setdefault("stick_x", 128)
+        item.setdefault("stick_y", 128)
+        item.setdefault("buttons", 0)
     # Windows can reserve whole port ranges. Fail/select before copying a
     # fixture; the machine launcher will recheck immediately before startup.
     with socket.socket() as check:
@@ -140,7 +149,7 @@ def main():
         request(a.port, "quit")
 
     a.profile, a.gpu, a.playtest, a.paced = "machine-native", True, False, False
-    a.duration, a.lle, a.dsp = 0, [], "lle"
+    a.duration, a.lle = 0, []
     launch(a, work, coordinate=coordinate)
     data = work / "sessions" / a.session
     log = (data / "run.log").read_text(encoding="utf-8", errors="replace")

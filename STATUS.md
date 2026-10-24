@@ -43,8 +43,14 @@
   CPU journal has zero interpreter instructions and zero native misses through
   field 2400. This unpaced diagnostic takes 52 seconds including checkpoints;
   it is not a speed pass. Input-to-gameplay validation comes next.
-  No gameplay, save/reload, audio or sustained normal-speed qualification is
-  claimed yet.
+  Start reaches the native memory-card creation prompt (`ww-start010`);
+  annotated state changes from `sea_T` to `Name`, with advancing game counters.
+- `ww-card011` creates the game's real save file on a copy of the disposable
+  card. It executes 788,832,502 AOT-native DSP instructions with zero DSP
+  interpreter instructions/misses and a complete DSP journal, alongside zero
+  CPU fallback/misses through field 3300. This is file creation, not saved
+  gameplay/reload acceptance. No gameplay, audible quality or sustained
+  normal-speed qualification is claimed yet.
 
 Local private artifacts remain under `G:/Temp/Codex/gcnllr`. The original disc
 is preserved in the archived checkout's `media/GZLE01.iso`; it is not copied

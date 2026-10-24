@@ -37,6 +37,11 @@ Use `build --strict` and `run --strict` for a separate native-only artifact.
 Audio initially uses the functioning DSP LLE floor: the existing BIOS AOT
 catalog does not cover all game microcode. `--dsp aot --dsp-aot-dir PATH` at
 build time requires a separately prepared/qualified catalog.
+Real boot records actual DSP uploads in the session's `dsp-code` directory.
+Generate a private catalog with `gcnllr/tools/dsp_aot.py --irom PATH --iram
+PATH [--iram PATH ...] --out PATH`, including every captured IRAM image.
+Game AOT has now passed the title-to-save-file-creation route with complete
+zero-fallback CPU/DSP journals; gameplay qualification remains in progress.
 
 Optimized graphics/firmware/clock providers stay enabled by default. Repeat
 `build --lle graphics --lle firmware --lle clock` to replace selected groups
@@ -76,6 +81,12 @@ py tools/ww.py misses --work-root G:/Temp/windwaker --session first-boot
 py tools/qa_boot.py --work-root G:/Temp/windwaker --bios F:/firmware --disc F:/games/GZLE01.iso --session boot-observation
 py -m unittest discover -s tests -v
 ```
+
+`qa_boot.py --dsp aot` selects an already built game DSP AOT artifact.
+`--card-fixture PATH` copies a supported raw card into a fresh disposable
+session. `--inputs PATH` accepts an ordered JSON array with VI `field` and
+primary-stick/button states; omitted axes/buttons mean neutral. Other controller
+fields are rejected because this scheduling API does not support them yet.
 
 REL symbols keep module ID and section-relative coordinates. Absolute
 symbolization requires the current guest loader section table; `symbol
