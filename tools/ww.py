@@ -50,6 +50,16 @@ def build(args, work):
     if not compiler.is_file() or not (b.base / "ipl.json").is_file():
         b.configure()
         b.compile()
+    else:
+        cache = (b.build / "CMakeCache.txt").read_text(encoding="utf-8")
+        home = next((line.split("=", 1)[1] for line in cache.splitlines()
+                     if line.startswith("CMAKE_HOME_DIRECTORY:INTERNAL=")), None)
+        if home is None or Path(home).resolve() != args.framework.resolve():
+            raise ValueError("Existing CMake cache uses another source checkout; use its pinned --framework or a fresh work root")
+        # Hashing an old compiler only identifies that binary; it does not
+        # establish that it was rebuilt after a framework/compiler update.
+        b.command("refresh-tools", [b.cmake, "--build", b.build, "--parallel", args.jobs,
+                                   "--target", "dolrecomp", "ipl_descramble"])
     b.firmware(args.bios.resolve(), link=False)
     stamp = json.loads((b.base / "ipl.json").read_text())
     title = b.base / "windwaker"
