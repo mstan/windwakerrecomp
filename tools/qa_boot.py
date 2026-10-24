@@ -9,6 +9,7 @@ import time
 
 from annotations import PROFILE, ROOT, Index
 from ww import framework, live_bindings
+from game_state import layout, observe
 
 
 def main():
@@ -45,6 +46,7 @@ def main():
     if digest(annotation) != stamp["annotation"]["sha256"]:
         raise ValueError("Annotation differs from completed title build")
     index = Index(json.loads(annotation.read_text()))
+    offsets = layout()
     observations = []
     recipe = json.loads(a.inputs.read_text()) if a.inputs else []
     allowed = {"field", "stick_x", "stick_y", "substick_x", "substick_y", "buttons", "trigger_l", "trigger_r"}
@@ -70,6 +72,7 @@ def main():
         for item in recipe:
             request(a.port, "input_schedule", **item)
         write_json(data / "route-inputs.json", recipe)
+        write_json(data / "game-layout-provenance.json", offsets)
         for field in a.fields:
             request(a.port, "checkpoint_field", field=field)
             wait_for(lambda: request(a.port, "checkpoint_status")["parked"], f"VI field {field}")
@@ -88,6 +91,16 @@ def main():
                 observation["pc_annotation"] = index.absolute(int(pc, 0) if isinstance(pc, str) else pc, bindings)
             except (KeyError, ValueError) as error:
                 observation["annotation_unavailable"] = str(error)
+            try:
+                def read_memory(address, size):
+                    response = request(a.port, "read_ram", addr=address, len=size)
+                    blob = bytes.fromhex(response["hex"])
+                    if len(blob) != size:
+                        raise ValueError("Truncated title observation")
+                    return blob
+                observation["game_state"] = observe(index, offsets, read_memory)
+            except (KeyError, ValueError) as error:
+                observation["game_state_unavailable"] = str(error)
             try:
                 capture = data / f"field-{field}.ppm"
                 observation["framebuffer"] = request(a.port, "screenshot", path=str(capture))

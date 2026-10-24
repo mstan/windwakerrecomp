@@ -11,8 +11,11 @@
   SHA-1 identities match its GZLE01 configuration. Imported 76,837 symbols,
   39,319 functions and 5,737 source splits across 416 modules. Section extents
   and declared function/data classifications validate against original headers.
-- Nine ROM-free annotation checks pass, including section-relative address
+- Thirteen ROM-free annotation/observation checks pass, including section-relative address
   ambiguity, live loader bindings, corrupt extents and incompatible REL layouts.
+- Boot observations include actual stage/room and player position reads using
+  the verified global symbol and pinned decomp member-offset annotations.
+  This has not yet qualified gameplay; invalid state is reported explicitly.
 - Integrated native CPU build is in progress. No new title boot, gameplay,
   save/reload, audio or sustained normal-speed qualification is claimed yet.
 

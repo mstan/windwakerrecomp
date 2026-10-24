@@ -94,3 +94,10 @@ binding evidence. It uses a fresh disposable session/card, muted output and
 the real GPU. Optional `--inputs` accepts only controller states. Its debug
 checkpoints perturb timing, so this route does not establish sustained speed
 or gameplay merely by reaching an image.
+
+The same observations include read-only stage/room and player position/angle
+data. The global address comes from the verified DOL symbol; member offsets
+come directly from the pinned decomp header annotations, with source hashes.
+Invalid pointers, out-of-range members and nonfinite positions are rejected.
+These values support movement checks; they do not substitute for testing input,
+collision, transitions or saving.
