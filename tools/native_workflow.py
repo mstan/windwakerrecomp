@@ -39,7 +39,7 @@ def build(args, work):
     cmd += ['--firmware-blocks',getattr(args,'firmware_blocks','reference')]
     for name,default in (('render_pipeline','auto'),('vertex_preparation','planned'),
                          ('copy_owner','auto'),('gx_submission','segmented'),('gx_completion','physical'),
-                         ('firmware_cpu','reference'),('firmware_services','original'),
+                         ('firmware_cpu','reference'),('firmware_services','original'),('native_gpr','reference'),
                          ('firmware_access','checked'),('firmware_timing','strict')):
         cmd += ['--'+name.replace('_','-'),getattr(args,name,default)]
     if args.title_math:

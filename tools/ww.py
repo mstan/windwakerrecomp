@@ -102,6 +102,7 @@ def main():
     b.add_argument("--service-stack",choices=("coupled","independent","native-video","native-memory"),default="native-memory")
     b.add_argument("--scheduler", choices=("immediate", "lagged"), default="immediate")
     b.add_argument("--native-rel", choices=("checked", "observed"), default="checked")
+    b.add_argument("--native-gpr", choices=("reference", "spans"), default="spans")
     b.add_argument("--memory-cache", choices=("hash", "visible"), default="visible")
     b.add_argument("--sdk", choices=("hle", "lle"), default="hle")
     b.add_argument("--title-math", action=argparse.BooleanOptionalAction, default=False,
