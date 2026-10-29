@@ -114,7 +114,8 @@ class AnnotationTests(unittest.TestCase):
             self.assertEqual(command, "read_ram")
             blob = memory[params["addr"]]
             self.assertEqual(len(blob), params["len"])
-            return {"hex": blob.hex()}
+            # The integrated RecompCore machine publishes read_ram as data.
+            return {"data": blob.hex()}
         self.assertEqual(len(live_bindings(request, 4381, index)), 2)
         struct.pack_into(">I", data, 4, header)
         with self.assertRaises(ValueError):

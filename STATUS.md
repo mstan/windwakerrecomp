@@ -1,5 +1,73 @@
 # Status
 
+2026-10-28 owner checkpoint: the framework's first-class direct Aurora BIOS
+passes the owner's visual/audio/control validation. Resume Wind Waker; broad
+BIOS qualification and additional BIOS-only tuning are deferred in
+`F:/Projects/gcnllr/docs/DEFERRED-QUALIFICATION.md`.
+
+The direct renderer now passes focused native texture-copy/ownership GPU502
+checks, including I4/I8, RGB565/RGBA8, Z16/IA8, CPU overwrites, overlap and RGB8
+blending. Framework pin/submodule are updated to candidate `f07bfb9`. The normal
+cold title workflow completed at `G:/Temp/Codex/gcnllr-ww504` with guarded
+memory, shared native firmware/title CPU, direct composed Aurora and native DSP
+HLE. It replaces the cached eager-memory CPU's requirement to materialize every
+copy. The accepted BIOS baseline remains retained separately.
+
+The first build stopped after linking because the orchestration checker omitted
+two derived host-provider fields. The fix retains the original failed receipt
+and profile. An orchestration-only continuation verifies unchanged runtime
+sources, inputs, binary hashes and receipts before fresh native boot probes.
+
+Bounded real boot now completes with zero CPU/DSP interpreter execution,
+native misses or unsupported operations. Route `ww505-route` loads the existing
+Outset save from a copy, reaches real 3D gameplay, and records controller-driven
+movement, actual framebuffers and live REL bindings. The source card is unchanged.
+This is a functional route check, not steady-state performance or audio
+qualification. All 25 title tooling tests and 36 framework orchestration tests
+pass. Owner session `ww507-owner` is open with normal window/audio and physical
+input restored. A short passive paced sample records 26.216 actual game updates/sec,
+52.331 VI fields/sec and 27,961 PCM frames/sec over 20.026 seconds, with 746 new
+audio underrun requests. This fails normal speed and audio delivery; the scene
+and machine load are uncontrolled, so it establishes no comparative win.
+GPU ownership is active: thousands of native texture hits, zero texture-copy
+materializations on the observed route, and six total materializations including
+explicit captures. Owner observations, area transitions and current-candidate
+save/reload remain pending. The historical gameplay measurements below do not
+qualify this renderer.
+
+2026-10-26 BIOS service follow-up: the framework now exposes build-time
+`--service-stack independent --gx-copies streamed --gx-worker synchronous`
+through the title workflow and records the effective translation provider.
+Actual GPU contracts and bounded BIOS routes pass, but the owner's BIOS audio
+check fails. Short Memory Card cadence checks remain below normal speed and
+underrun. This is framework work, with no new Wind Waker performance claim,
+title CPU rebuild or framework-pin promotion. See the framework's current
+STATUS.md and docs/COOPERATING-SERVICES.md for retained evidence.
+
+2026-10-26 checkpoint: the integrated RecompCore/Aurora route executes actual
+reset/IPL, apploader, DOL and live REL bindings with native save loading and
+controller movement. Private write-observed REL candidate255 measured 36.875
+actual game updates/sec over one 25.46-second interval with no timed audio
+underruns. This is provisional and below the required 39/sec headroom; it does
+not establish ten-minute gameplay or sustained audio acceptance. The later
+native-boundary/target/deadline-cache bundle averaged 27.516 versus 30.527 for
+its controls under unequal load. It establishes no gain and is not promoted.
+These actual routes have zero CPU/DSP interpreter execution and native misses,
+and preserve the source card. Common HLE and AOT DSP, software graphics and
+mixed builds have passed bounded real routes; final-candidate substitution
+checks remain open.
+
+Normal `--native-rel checked|observed` framework/title wiring now builds both
+hosts267/268, and both actual reset-to-gameplay routes269/270 pass with zero
+CPU/DSP interpreter execution or native misses and preserved source cards.
+The first observed performance interval271 reaches35.261 actual updates/sec
+with no timed audio underruns; its controls are resource-held, so comparative
+gain is unestablished. These checks reuse CPU253 and retained firmware code.
+Cold title generation and the framework pin below still need validation and
+an update before delivery. Current source
+and evidence details are in the framework's STATUS.md and
+docs/PERFORMANCE-BURNDOWN.md. No scheduler performance gain is claimed.
+
 2026-10-24, tracked as central `beads-oib.1`.
 
 - Fresh private repository created; predecessor preserved locally and archived

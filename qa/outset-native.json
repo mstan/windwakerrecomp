@@ -1,0 +1,11 @@
+[
+  {"field": 2402, "input": {"buttons": 4096}},
+  {"field": 2410, "input": {}},
+  {"field": 2602, "input": {"buttons": 256}},
+  {"field": 2610, "input": {}},
+  {"field": 2722, "input": {"buttons": 256}},
+  {"field": 2730, "input": {}},
+  {"field": 3322, "input": {"stick_y": 228}, "observe": true},
+  {"field": 3922, "input": {}, "observe": true},
+  {"field": 4000, "observe": true}
+]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -34,68 +35,15 @@ def write_annotations(work, extracted):
 
 
 def build(args, work):
-    from common import digest, write_json
-    from reference_build import ReferenceBuild
-    from prepare_apploader import prepare as apploader
-    from prepare_rels import prepare as rels
-    if digest(args.disc) != PROFILE["disc_sha256"]:
-        raise ValueError("Expected the exact GZLE01 revision 0 disc from title.json")
-    library = args.native_gx_library
-    if library is None:
-        from native_services_build import build as services
-        library = services(work, args.jobs)
-    b = ReferenceBuild(work, args.jobs, coverage=args.coverage, native_gx=library.resolve(),
-                       lle=args.lle, dsp=args.dsp, dsp_aot_dir=args.dsp_aot_dir)
-    compiler = b.build / "reference/compiler" / ("dolrecomp" + b.suffix)
-    if not compiler.is_file() or not (b.base / "ipl.json").is_file():
-        b.configure()
-        b.compile()
-    else:
-        cache = (b.build / "CMakeCache.txt").read_text(encoding="utf-8")
-        home = next((line.split("=", 1)[1] for line in cache.splitlines()
-                     if line.startswith("CMAKE_HOME_DIRECTORY:INTERNAL=")), None)
-        if home is None or Path(home).resolve() != args.framework.resolve():
-            raise ValueError("Existing CMake cache uses another source checkout; use its pinned --framework or a fresh work root")
-        # Hashing an old compiler only identifies that binary; it does not
-        # establish that it was rebuilt after a framework/compiler update.
-        b.command("refresh-tools", [b.cmake, "--build", b.build, "--parallel", args.jobs,
-                                   "--target", "dolrecomp", "ipl_descramble"])
-    b.firmware(args.bios.resolve(), link=False)
-    stamp = json.loads((b.base / "ipl.json").read_text())
-    title = b.base / "windwaker"
-    extracted = title / "extracted"
-    dol = extracted / "sys/main.dol"
-    if not dol.is_file() or digest(dol) != PROFILE["dol_sha256"]:
-        b.command("extract-windwaker", [compiler, "extract", "--native-only", args.disc.resolve(), extracted])
-    annotation = write_annotations(work, extracted)
-    apploader(work, compiler, extracted / "sys/apploader.img", args.jobs)
-    generated = title / "native/generated"
-    identity = {"disc": PROFILE["disc_sha256"], "dol": PROFILE["dol_sha256"], "compiler": digest(compiler)}
-    receipt = title / "title.json"
-    prior = json.loads(receipt.read_text()) if receipt.is_file() else {}
-    if prior.get("identity") != identity or not (generated / "generated.h").is_file():
-        b.command("generate-windwaker", [compiler, "--gamecube", dol, title / "native",
-                                       "--chunk-instructions", "1024", "-j", args.jobs])
-    rels(work, compiler, extracted / "files", args.jobs)
-    b.configure(Path(stamp["generated"]), generated, dol)
-    if args.configure_only:
-        print("Configured; no completed build or run claimed", flush=True)
-        return
-    b.compile("gcn_boot")
-    write_json(receipt, {"identity": identity, "generated": str(generated),
-               "boot_route": "real-ipl-di-apploader-title", "qualification": "unverified",
-               "rel_coverage": "415 native modules; actual runtime routes require qualification"})
-    write_json(work / "windwaker-build.json", {"title": PROFILE,
-               "annotation": {"path": str(annotation), "sha256": digest(annotation)},
-               "framework": str(args.framework.resolve()), "cpu_coverage": args.coverage,
-               "qualification": "unverified; build success does not establish gameplay"})
+    from native_workflow import build as native_build
+    native_build(args, work)
 
 
 def live_bindings(request, port, index):
     """Read the guest's current OSModuleInfo list, not cached native bindings."""
     def memory(address, size):
         result = request(port, "read_ram", addr=address, len=size)
-        data = bytes.fromhex(result["hex"])
+        data = bytes.fromhex(result["data"])
         if len(data) != size:
             raise ValueError("Truncated guest memory observation")
         return data
@@ -130,13 +78,34 @@ def main():
                         help="Optional clean checkout at the exact framework pin")
     sub = parser.add_subparsers(dest="command", required=True)
     b = sub.add_parser("build")
-    for p in (b,):
-        p.add_argument("--bios", type=Path, required=True)
-        p.add_argument("--disc", type=Path, required=True)
-        p.add_argument("--native-gx-library", type=Path)
-        p.add_argument("--jobs", type=int, choices=range(1, 9), default=2)
-        p.add_argument("--configure-only", action="store_true")
-        p.add_argument("--dsp-aot-dir", type=Path)
+    b.add_argument("--bios", type=Path, required=True)
+    b.add_argument("--disc", type=Path, required=True)
+    b.add_argument("--jobs", type=int, choices=range(1, 9), default=2)
+    b.add_argument("--resume-built-from", type=Path,
+                   help="Continue a verified built checkpoint after a metadata-only framework fix")
+    b.add_argument("--graphics", choices=("aurora", "software"), default="aurora")
+    b.add_argument("--dsp", choices=("hle", "aot"), default="hle")
+    b.add_argument("--dsp-aot-dir", type=Path)
+    b.add_argument("--memory-mode", choices=("guarded", "eager"), default="guarded")
+    b.add_argument("--gx-copies", choices=("eager", "resident", "streamed", "composed"), default="composed")
+    b.add_argument("--gx-worker",choices=("threaded","synchronous"),default="synchronous")
+    b.add_argument("--render-pipeline",choices=("auto","retail","packet"),default="auto")
+    b.add_argument("--vertex-preparation",choices=("planned","reference"),default="planned")
+    b.add_argument("--copy-owner",choices=("auto","whole","sliced"),default="sliced")
+    b.add_argument("--gx-submission",choices=("segmented","batched","queued"),default="queued")
+    b.add_argument("--gx-completion",choices=("physical","owned"),default="owned")
+    b.add_argument("--firmware-blocks",choices=("reference","prepared","lean","lean-memory","behaviour","behaviour-memory"),default="behaviour")
+    b.add_argument("--firmware-cpu",choices=("reference","module"),default="module")
+    b.add_argument("--firmware-services",choices=("original","sdk","native-gx","native-gx-inline"),default="native-gx-inline")
+    b.add_argument("--firmware-access",choices=("checked","spans"),default="spans")
+    b.add_argument("--firmware-timing",choices=("strict","bounded"),default="bounded")
+    b.add_argument("--service-stack",choices=("coupled","independent","native-video","native-memory"),default="native-memory")
+    b.add_argument("--scheduler", choices=("immediate", "lagged"), default="immediate")
+    b.add_argument("--native-rel", choices=("checked", "observed"), default="checked")
+    b.add_argument("--memory-cache", choices=("hash", "visible"), default="visible")
+    b.add_argument("--sdk", choices=("hle", "lle"), default="hle")
+    b.add_argument("--title-math", action=argparse.BooleanOptionalAction, default=False,
+                   help="Optional host-dispatched title math provider; CPU producer choices are recorded separately")
     r = sub.add_parser("run")
     r.add_argument("--bios", type=Path, required=True)
     r.add_argument("--disc", type=Path, required=True)
@@ -144,6 +113,7 @@ def main():
     r.add_argument("--port", type=int, default=4381)
     r.add_argument("--duration", type=int, default=0)
     r.add_argument("--playtest", action="store_true")
+    r.add_argument("--card-fixture", type=Path)
     r.add_argument("--paced", action="store_true")
     a = sub.add_parser("annotate")
     a.add_argument("--extracted", type=Path, required=True)
@@ -158,14 +128,13 @@ def main():
     misses.add_argument("--bindings", type=Path, help="Optional same-session loader section bindings JSON")
     for p in (b, r, a, s, misses):
         p.add_argument("--work-root", type=Path, required=True)
-    for p in (b, r):
-        p.add_argument("--lle", action="append", choices=("graphics", "firmware", "clock"), default=[])
-        p.add_argument("--dsp", choices=("lle", "aot"), default="lle",
-                       help="Game microcode is not qualified for the BIOS-only AOT catalog")
-        cpu = p.add_mutually_exclusive_group()
-        cpu.add_argument("--strict", dest="coverage", action="store_false")
-        cpu.add_argument("--coverage", dest="coverage", action="store_true")
-        p.set_defaults(coverage=True)
+    qa = sub.add_parser("qa", help="Strict native boot/controller route on a disposable card copy")
+    qa.add_argument("--work-root", type=Path, required=True)
+    qa.add_argument("--bios", type=Path, required=True)
+    qa.add_argument("--disc", type=Path, required=True)
+    qa.add_argument("--card-fixture", type=Path, required=True)
+    qa.add_argument("--inputs", type=Path, default=ROOT / "qa/outset-native.json")
+    qa.add_argument("--session", required=True)
     args = parser.parse_args()
     framework(args.framework)
     from common import digest, work_root
@@ -177,8 +146,8 @@ def main():
     elif args.command == "symbol":
         index = Index(json.loads((work / "annotations/GZLE01.json").read_text()))
         if args.live:
-            from gcnllr import request
-            if not request(args.port, "checkpoint_status")["parked"]:
+            from native_workflow import request
+            if not request(args.port, "execution_state")["paused"]:
                 raise ValueError("Park the guest before reading live module annotations")
             print(json.dumps(index.absolute(args.address, live_bindings(request, args.port, index)), indent=2))
         else:
@@ -199,13 +168,13 @@ def main():
         summary["annotation_commit"] = PROFILE["annotation_commit"]
         write_json(data / "annotated-misses.json", summary)
         print(json.dumps({k: v for k, v in summary.items() if k != "misses"}, indent=2))
+    elif args.command == "qa":
+        from native_workflow import qa
+        qa(args, work)
     else:
-        from gcnllr import launch
-        stamp = json.loads((work / "windwaker-build.json").read_text())
-        if stamp["title"] != PROFILE or digest(args.disc) != PROFILE["disc_sha256"]:
-            raise ValueError("Title/disc identity differs from completed title build")
-        args.profile, args.gpu = "machine-native", True
+        from native_workflow import launch
         launch(args, work)
+
 
 
 if __name__ == "__main__":
