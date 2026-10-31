@@ -26,6 +26,8 @@ def host_times(child):
     kernel = ctypes.WinDLL('kernel32', use_last_error=True)
     kernel.GetSystemTimes.argtypes = [ctypes.POINTER(wintypes.FILETIME)] * 3
     kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    kernel.GetPriorityClass.argtypes = [wintypes.HANDLE]
+    kernel.GetPriorityClass.restype = wintypes.DWORD
     system = [wintypes.FILETIME() for _ in range(3)]
     process = [wintypes.FILETIME() for _ in range(4)]
     if not kernel.GetSystemTimes(*(ctypes.byref(v) for v in system)) or not kernel.GetProcessTimes(
@@ -33,8 +35,11 @@ def host_times(child):
         raise ctypes.WinError(ctypes.get_last_error())
     def ticks(v):
         return (v.dwHighDateTime << 32) | v.dwLowDateTime
+    priority = kernel.GetPriorityClass(int(child._handle))
+    if not priority:
+        raise ctypes.WinError(ctypes.get_last_error())
     return {'idle': ticks(system[0]), 'total': ticks(system[1]) + ticks(system[2]),
-            'process': ticks(process[2]) + ticks(process[3])}
+            'process': ticks(process[2]) + ticks(process[3]), 'priority_class': int(priority)}
 
 
 def measure_interval(rows, host_rows, sample, host_sample, seconds, *, endpoints=False):
