@@ -245,6 +245,8 @@ def run(args):
                     if args.native_map:
                         profile.extend(['--module-receipt', str(args.module_receipt.resolve()),
                                         '--native-map', str(args.native_map.resolve())])
+                    if getattr(args, 'profile_native_cpu', False):
+                        profile.append('--native-cpu')
                     with (session / 'native-profile.log').open('w') as profile_log:
                         subprocess.run(profile, stdout=profile_log, stderr=subprocess.STDOUT,
                                        check=True, timeout=args.profile_seconds + 30)
@@ -362,6 +364,8 @@ def main():
     p.add_argument('--profile', action='store_true',
                    help='Diagnostic suspension profile using local host/GPU symbols; requires --route-only')
     p.add_argument('--native-map', type=Path, help='Also resolve CPU functions using this verified linker map; implies --profile')
+    p.add_argument('--profile-native-cpu', action='store_true',
+                   help='Include verified native CPU PC/LR samples; requires --native-map and --route-only')
     p.add_argument('--profile-seconds', type=int, default=20)
     p.add_argument('--gx-profile', action='store_true')
     a = p.parse_args()
@@ -370,6 +374,8 @@ def main():
     if a.dsp_discovery and not a.route_only:
         p.error('--dsp-discovery requires --route-only; interpreted DSP cannot qualify a benchmark')
     if a.endpoint_sampling and a.route_only:p.error('--endpoint-sampling requires a timed interval')
+    if a.profile_native_cpu and not a.native_map:
+        p.error('--profile-native-cpu requires --native-map')
     if (a.profile or a.native_map) and (not a.route_only or a.dsp_discovery or not 1 <= a.profile_seconds <= 60):
         p.error('CPU sampling requires --route-only, native DSP and a bounded 1–60 second diagnostic')
     raise SystemExit(run(a))
