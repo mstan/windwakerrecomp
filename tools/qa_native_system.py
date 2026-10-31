@@ -37,6 +37,19 @@ def host_times(child):
             'process': ticks(process[2]) + ticks(process[3])}
 
 
+def measure_interval(rows, host_rows, sample, host_sample, seconds, *, endpoints=False):
+    """Endpoint mode observes host load without synchronizing guest services."""
+    rows.append(sample())
+    for _ in range(seconds):
+        time.sleep(1)
+        if endpoints:
+            host_rows.append(host_sample())
+        else:
+            rows.append(sample())
+    if endpoints:
+        rows.append(sample())
+
+
 def strict(execution, audio=None):
     for name in ('cpu_interpreter_instructions', 'native_misses',
                  'unsupported_instructions', 'unsupported_io'):
@@ -140,6 +153,8 @@ def run(args):
     result = {'host': host, 'module': module, 'arguments': command, 'paced': args.paced,
               'card_source': str(card), 'card_source_sha256': card_hash,
               'inputs': route, 'route': [], 'samples': [],
+              'host_observations': [],
+              'sampling_policy': 'guest endpoints; external host1Hz' if getattr(args,'endpoint_sampling',False) else 'guest1Hz',
               'annotation_sha256': digest(annotation), 'layout': offsets,
               'tool_sha256': tool_hash,
               'helper_sources': {name: digest(ROOT / 'tools' / name)
@@ -247,10 +262,13 @@ def run(args):
                     call('resume')
                     time.sleep(1)
                     rows = result['samples']
-                    rows.append(sample())
-                    for _ in range(args.seconds):
-                        time.sleep(1)
-                        rows.append(sample())
+                    def host_sample():
+                        begin=time.perf_counter_ns()
+                        value=host_times(child)
+                        end=time.perf_counter_ns()
+                        return {'host_time_ns':(begin+end)//2,'cpu':value,'query_span_ms':(end-begin)/1e6}
+                    measure_interval(rows,result['host_observations'],sample,host_sample,args.seconds,
+                        endpoints=getattr(args,'endpoint_sampling',False))
                     first, last = rows[0], rows[-1]
                     dt = last['host'] - first['host']
                     updates = (last['counter']['main_loops'] - first['counter']['main_loops']) & 0xffffffff
@@ -333,6 +351,8 @@ def main():
     p.add_argument('--annotations', type=Path)
     p.add_argument('--inputs', type=Path, default=ROOT / 'qa/outset-native.json')
     p.add_argument('--seconds', type=int, default=25)
+    p.add_argument('--endpoint-sampling',action='store_true',
+                   help='Sample guest only at interval endpoints; retain external1Hz host CPU and full frame logs')
     p.add_argument('--guest-seconds', type=int, default=2000)
     p.add_argument('--route-timeout', type=int, default=360)
     p.add_argument('--paced', action='store_true')
@@ -349,6 +369,7 @@ def main():
         p.error('Use a simple new session name and measure at least ten seconds')
     if a.dsp_discovery and not a.route_only:
         p.error('--dsp-discovery requires --route-only; interpreted DSP cannot qualify a benchmark')
+    if a.endpoint_sampling and a.route_only:p.error('--endpoint-sampling requires a timed interval')
     if (a.profile or a.native_map) and (not a.route_only or a.dsp_discovery or not 1 <= a.profile_seconds <= 60):
         p.error('CPU sampling requires --route-only, native DSP and a bounded 1–60 second diagnostic')
     raise SystemExit(run(a))
