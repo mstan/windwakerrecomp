@@ -61,6 +61,14 @@ rather than the older `--lle` syntax. Expanded mixed-build qualification is
 deferred and is not a prerequisite for this owner playtest. See
 [the shared contract policy](gcnllr/docs/HLE.md).
 
+G01's optional SDK transaction plan is prepared in
+`profiles/native-graphics.json`. After pinning the qualified framework that
+supports it, pass `--graphics-operations profiles/native-graphics.json` to
+`build` to select it; omit the flag for original native operation bodies.
+The shared producer verifies original DOL/source and backend fingerprints.
+This is unqualified development work, not the default or a new performance
+claim. Generated guest bodies remain outside the repository.
+
 ## Run and diagnose
 
 ```powershell

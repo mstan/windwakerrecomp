@@ -1,0 +1,462 @@
+{
+  "schema": 1,
+  "chunk_bytes": 16384,
+  "dol_sha256": "680e347ef8c77739165908cc6a375e5af714f354494daca17a1c34e53c275bec",
+  "lowerer_sha256": "4b7049d470d98a1218f8fecd706c195a9d6fa7e77c65636d3f9ee68127d5e54f",
+  "runtime_sha256": "9619ac2c70a7b9bff53e44f37c7c80a442086074e54b4f8fd6b0c7f30cfc119b",
+  "kernel_sha256": "d8c8a4c4c5cfc4d336df85d76c1dca642091b85256ca242cdb28888883f49f42",
+  "source_chunks": {
+    "chunk_0171_text1_802AD6E0.c": "54e2f7131c4ce23e3c881803496a4619269f07da48e756b7581bab7ccc9e77ec",
+    "chunk_0181_text1_802D56E0.c": "32bb96eb1f1f52e2b5982a7a9e29a593c863e8d47c43e507a6fd18f0354ea65c",
+    "chunk_0199_text1_8031D6E0.c": "eb653efce62cfdb2736d63008e8630725b2c4802e295c9d6637fdc4d2462f858",
+    "chunk_0200_text1_803216E0.c": "467cec0f59a177401181ba21779045e59a4090492b5dae2d91be2ec350c1fa30",
+    "chunk_0201_text1_803256E0.c": "c4013c5a03e4d4e1c39703351a38fd717133764581953f8158ea10a882b21d07"
+  },
+  "functions": [
+    {
+      "name": "GXLoadPosMtxImm",
+      "entry": 2150788920,
+      "ranges": [
+        [
+          2150788920,
+          2150789000
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXLoadNrmMtxImm",
+      "entry": 2150789000,
+      "ranges": [
+        [
+          2150789000,
+          2150789080
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetTevColor",
+      "entry": 2150784936,
+      "ranges": [
+        [
+          2150784936,
+          2150785052
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetTevColorS10",
+      "entry": 2150785052,
+      "ranges": [
+        [
+          2150785052,
+          2150785168
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetTevKColor",
+      "entry": 2150785168,
+      "ranges": [
+        [
+          2150785168,
+          2150785284
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetArray",
+      "entry": 2150770024,
+      "ranges": [
+        [
+          2150770024,
+          2150770164
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetTevOrder",
+      "entry": 2150785952,
+      "ranges": [
+        [
+          2150785952,
+          2150786424
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXCallDisplayList",
+      "entry": 2150787968,
+      "ranges": [
+        [
+          2150787968,
+          2150788080
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXBegin",
+      "entry": 2150772932,
+      "ranges": [
+        [
+          2150772932,
+          2150773172
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXLoadTexObjPreLoaded",
+      "entry": 2150780240,
+      "ranges": [
+        [
+          2150780240,
+          2150780648
+        ],
+        [
+          2150759108,
+          2150759144
+        ]
+      ],
+      "indirect": {
+        "0x80324e70": [
+          2150759108
+        ]
+      }
+    },
+    {
+      "name": "GXLoadTexObj",
+      "entry": 2150780648,
+      "ranges": [
+        [
+          2150780648,
+          2150780732
+        ],
+        [
+          2150758984,
+          2150759108
+        ],
+        [
+          2150780200,
+          2150780208
+        ],
+        [
+          2150780240,
+          2150780648
+        ],
+        [
+          2150759108,
+          2150759144
+        ]
+      ],
+      "indirect": {
+        "0x80324f10": [
+          2150758984
+        ],
+        "0x80324e70": [
+          2150759108
+        ]
+      }
+    },
+    {
+      "name": "__GXSetSUTexRegs",
+      "entry": 2150781880,
+      "ranges": [
+        [
+          2150781880,
+          2150782260
+        ],
+        [
+          2150781696,
+          2150781880
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "__GXSetVAT",
+      "entry": 2150769112,
+      "ranges": [
+        [
+          2150769112,
+          2150769268
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "__GXSetMatrixIndex",
+      "entry": 2150789988,
+      "ranges": [
+        [
+          2150789988,
+          2150790120
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "__GXUpdateBPMask",
+      "entry": 2150784212,
+      "ranges": [
+        [
+          2150784212,
+          2150784416
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "__GXSetGenMode",
+      "entry": 2150773680,
+      "ranges": [
+        [
+          2150773680,
+          2150773716
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "__GXSetVCD",
+      "entry": 2150766936,
+      "ranges": [
+        [
+          2150766936,
+          2150767020
+        ],
+        [
+          2150765744,
+          2150766088
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "__GXXfVtxSpecs",
+      "entry": 2150765744,
+      "ranges": [
+        [
+          2150765744,
+          2150766088
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "__GXCalculateVLim",
+      "entry": 2150767020,
+      "ranges": [
+        [
+          2150767020,
+          2150767312
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetTexCoordGen2",
+      "entry": 2150770180,
+      "ranges": [
+        [
+          2150770180,
+          2150770900
+        ],
+        [
+          2150789988,
+          2150790120
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetNumTexGens",
+      "entry": 2150770900,
+      "ranges": [
+        [
+          2150770900,
+          2150770964
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetChanAmbColor",
+      "entry": 2150777744,
+      "ranges": [
+        [
+          2150777744,
+          2150777988
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetChanMatColor",
+      "entry": 2150777988,
+      "ranges": [
+        [
+          2150777988,
+          2150778232
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetNumChans",
+      "entry": 2150778232,
+      "ranges": [
+        [
+          2150778232,
+          2150778300
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetChanCtrl",
+      "entry": 2150778300,
+      "ranges": [
+        [
+          2150778300,
+          2150778504
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetCurrentMtx",
+      "entry": 2150789080,
+      "ranges": [
+        [
+          2150789080,
+          2150789136
+        ],
+        [
+          2150789988,
+          2150790120
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetFog",
+      "entry": 2150786472,
+      "ranges": [
+        [
+          2150786472,
+          2150786904
+        ],
+        [
+          2150796816,
+          2150796908
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetFogRangeAdj",
+      "entry": 2150786904,
+      "ranges": [
+        [
+          2150786904,
+          2150787160
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXInitTexObjLOD",
+      "entry": 2150779752,
+      "ranges": [
+        [
+          2150779752,
+          2150780156
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GXSetIndTexMtx",
+      "entry": 2150782992,
+      "ranges": [
+        [
+          2150782992,
+          2150783344
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "J3DGDSetFog",
+      "entry": 2150467064,
+      "ranges": [
+        [
+          2150467064,
+          2150467932
+        ],
+        [
+          2150796816,
+          2150796908
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "J3DGDSetTevOrder",
+      "entry": 2150465744,
+      "ranges": [
+        [
+          2150465744,
+          2150466140
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GFSetTevColor",
+      "entry": 2150301148,
+      "ranges": [
+        [
+          2150301148,
+          2150301240
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GFSetTevColorS10",
+      "entry": 2150301240,
+      "ranges": [
+        [
+          2150301240,
+          2150301344
+        ]
+      ],
+      "indirect": {}
+    },
+    {
+      "name": "GFSetFog",
+      "entry": 2150300628,
+      "ranges": [
+        [
+          2150300628,
+          2150300988
+        ],
+        [
+          2150796816,
+          2150796908
+        ]
+      ],
+      "indirect": {}
+    }
+  ],
+  "provenance": "Pinned BlueWake SDK operation metadata; original C/ISA remains private; prototype evaluation only"
+}

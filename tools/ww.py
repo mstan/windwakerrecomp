@@ -104,6 +104,8 @@ def main():
     b.add_argument("--native-rel", choices=("checked", "observed"), default="checked")
     b.add_argument("--memory-cache", choices=("hash", "visible"), default="visible")
     b.add_argument("--sdk", choices=("hle", "lle"), default="hle")
+    b.add_argument("--graphics-operations",type=Path,
+                   help="Optional SDK transaction profile, e.g. profiles/native-graphics.json; omit for original native bodies")
     b.add_argument("--title-math", action=argparse.BooleanOptionalAction, default=False,
                    help="Optional host-dispatched title math provider; CPU producer choices are recorded separately")
     r = sub.add_parser("run")

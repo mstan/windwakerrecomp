@@ -44,6 +44,8 @@ def build(args, work):
         cmd += ['--'+name.replace('_','-'),getattr(args,name,default)]
     if args.title_math:
         cmd += ['--title-math']
+    if getattr(args,'graphics_operations',None):
+        cmd += ['--graphics-operations',str(args.graphics_operations.resolve())]
     if args.dsp_aot_dir:
         cmd += ['--dsp-aot-dir', str(args.dsp_aot_dir.resolve())]
     if getattr(args, 'resume_built_from', None):
