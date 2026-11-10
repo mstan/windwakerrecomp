@@ -55,9 +55,7 @@ def main():
     addresses = counter_addresses(index, offsets)
     observations = []
     recipe = json.loads(a.inputs.read_text()) if a.inputs else []
-    # The field-scheduling API currently accepts the primary stick/buttons.
-    # Do not silently accept C-stick/triggers that it cannot schedule yet.
-    allowed = {"field", "stick_x", "stick_y", "buttons"}
+    allowed = {"field", "stick_x", "stick_y", "buttons","substick_x","substick_y","trigger_l","trigger_r"}
     for item in recipe:
         if set(item) - allowed or "field" not in item:
             raise ValueError("Input recipe may contain only controller states and VI fields")
@@ -101,6 +99,10 @@ def main():
                     raise TimeoutError(description)
                 time.sleep(0.1)
         wait_for(lambda: request(a.port, "ping"), "debug connection")
+        extended={"substick_x","substick_y","trigger_l","trigger_r"}
+        if any(extended.intersection(item) for item in recipe):
+            if request(a.port,"input_schedule_state").get("schema",1)<2:
+                raise ValueError("This runner cannot schedule C-stick/trigger inputs; rebuild with input schema 2")
         for item in recipe:
             request(a.port, "input_schedule", **item)
         write_json(data / "route-inputs.json", recipe)
