@@ -41,7 +41,7 @@ struct WwJ3DRenderer {
     WwJ3DMemory memory{};
     const GcWiiNativeJ3DApi* backend{};
     std::map<uint32_t,uint64_t> resources;
-    struct MaterialInputs{uint32_t binary{};GcWiiJ3DDraw values{};};
+    struct MaterialInputs{uint32_t binary{},flags{};GcWiiJ3DDraw values{};};
     std::map<uint32_t,MaterialInputs> material_inputs;
     std::string error;
     const uint8_t* bytes(uint32_t address,uint32_t size)const {
@@ -87,7 +87,10 @@ struct WwJ3DRenderer {
         const auto fog=u32(pe+4);
         if(fog){std::copy_n(bytes(fog,44),44,job.fog_recipe);job.material_inputs|=GC_WII_J3D_FOG;}
         for(unsigned c=0;c<2;++c)for(unsigned ch=0;ch<4;++ch){job.material_colors[c][ch]=u8(color+0xc+c*4+ch);job.material_colors[c+2][ch]=u8(color+4+c*4+ch);}
-        for(unsigned c=0;c<4;++c)for(unsigned ch=0;ch<4;++ch){job.register_colors[c][ch]=static_cast<int16_t>(u16(tev+0x98+c*8+ch*2));job.constant_colors[c][ch]=u8(tev+0xb8+c*4+ch);}
+        // J3DTevBlockPatched::diffTevReg loads three TEV colors; its fourth
+        // storage slot is not initialized by every producer and is unused.
+        for(unsigned c=0;c<3;++c)for(unsigned ch=0;ch<4;++ch)job.register_colors[c][ch]=static_cast<int16_t>(u16(tev+0x98+c*8+ch*2));
+        for(unsigned c=0;c<4;++c)for(unsigned ch=0;ch<4;++ch)job.constant_colors[c][ch]=u8(tev+0xb8+c*4+ch);
         for(unsigned i=0;i<8;++i) {
             job.texture_indices[i]=u16(tev+8+i*2);
             const auto tm=u32(texgen+0x28+i*4);
@@ -172,10 +175,34 @@ extern "C" WW_EXPORT int ww_native_j3d_draw_packet(WwJ3DRenderer* r,uint32_t pac
     if(!r)return 0;try{r->draw(packet);r->error.clear();return 1;}catch(const std::exception& e){r->error=e.what();return 0;}
 }
 extern "C" WW_EXPORT int ww_native_j3d_capture_material(WwJ3DRenderer* r,uint32_t packet,uint32_t material) {
-    if(!r)return 0;try{GcWiiJ3DDraw values{};r->material(values,material);const auto model=r->u32(packet+0x40),data=r->u32(model+4);r->material_inputs[packet]={r->u32(data+4),values};r->error.clear();return 1;}catch(const std::exception& e){r->error=e.what();return 0;}
+    if(!r)return 0;try{GcWiiJ3DDraw values{};r->material(values,material);const auto model=r->u32(packet+0x40),data=r->u32(model+4);r->material_inputs[packet]={r->u32(data+4),0x110f0ff3u,values};r->error.clear();return 1;}catch(const std::exception& e){r->error=e.what();return 0;}
+}
+extern "C" WW_EXPORT int ww_native_j3d_capture_diff(WwJ3DRenderer* r,uint32_t packet,uint32_t material,uint32_t flags) {
+    if(!r)return 0;
+    try {
+        need((flags&~0x110f0ff3u)==0,"Native J3D structural material diff is not bound");
+        GcWiiJ3DDraw values{};r->material(values,material);values.material_inputs=0;
+        // J3D's diffMatColor writes material registers, not ambient registers.
+        // Ambient values remain the imported static recipe until a distinct
+        // ambient-update boundary explicitly replaces them.
+        if(flags&1u){values.material_inputs|=GC_WII_J3D_MATERIAL_COLORS;values.material_color_mask=12;}
+        if((flags&2u) || (flags&0xf0u))values.material_inputs|=GC_WII_J3D_LIGHTING;
+        else values.light_mask=0;
+        if(flags&0x000f0000u)values.material_inputs|=GC_WII_J3D_TEXTURE_INDICES;
+        if(flags&0x01000000u)values.material_inputs|=GC_WII_J3D_REGISTER_COLORS|GC_WII_J3D_CONSTANT_COLORS;
+        if(flags&0x10000000u)values.material_inputs|=GC_WII_J3D_FOG;
+        if(!(flags&0xf00u))values.texture_matrix_mask=0;
+        const auto model=r->u32(packet+0x40),data=r->u32(model+4);
+        r->material_inputs[packet]={r->u32(data+4),flags,values};r->error.clear();return 1;
+    }catch(const std::exception& e){r->error=e.what();return 0;}
 }
 extern "C" WW_EXPORT void ww_native_j3d_forget_resource(WwJ3DRenderer* r,uint32_t binary) {
     if(!r)return;auto found=r->resources.find(binary);if(found!=r->resources.end()){r->backend->destroy_resource(found->second);r->resources.erase(found);}
     for(auto it=r->material_inputs.begin();it!=r->material_inputs.end();)if(it->second.binary==binary)it=r->material_inputs.erase(it);else ++it;
 }
 extern "C" WW_EXPORT const char* ww_native_j3d_error(const WwJ3DRenderer* r){return r?r->error.c_str():"Native J3D renderer is null";}
+extern "C" WW_EXPORT const WwNativeJ3DProviderApi* ww_native_j3d_get_api(uint32_t abi) {
+    static const WwNativeJ3DProviderApi api={WW_NATIVE_J3D_PROVIDER_ABI,sizeof(WwNativeJ3DProviderApi),ww_native_j3d_create,
+        ww_native_j3d_destroy,ww_native_j3d_capture_diff,ww_native_j3d_draw_packet,ww_native_j3d_forget_resource,ww_native_j3d_error};
+    return abi==WW_NATIVE_J3D_PROVIDER_ABI?&api:nullptr;
+}
