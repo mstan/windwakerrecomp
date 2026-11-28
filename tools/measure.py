@@ -45,7 +45,8 @@ def main():
         p.error("Measure at least ten finite seconds")
     framework(a.framework)
     from common import digest, write_json
-    from gcnllr import request
+    from shared_workflow import workflow
+    request = workflow.request
     work = a.work_root.resolve()
     data = work / "sessions" / a.session
     output = data / f"measurement-{a.label}.json"
