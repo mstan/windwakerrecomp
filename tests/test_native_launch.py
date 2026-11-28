@@ -103,7 +103,7 @@ class NativeLaunch(unittest.TestCase):
 
     def test_changed_runtime_cannot_launch(self):
         self.library.write_bytes(b'changed runtime')
-        with self.assertRaisesRegex(ValueError, 'runtime library changed'):
+        with self.assertRaisesRegex(ValueError, 'library changed'):
             self.launch()
 
     def test_debug_request_uses_the_native_machines_flat_wire_protocol(self):

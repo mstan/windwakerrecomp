@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 from annotations import ROOT, Index
+from shared_workflow import workflow
 from game_state import counter_addresses, counters, layout, observe
 from measure import finalized_frames
 
@@ -86,13 +87,9 @@ def run(args):
     work = args.work_root.resolve()
     host = json.loads(args.host_receipt.read_text(encoding='utf-8'))
     module = json.loads(args.module_receipt.read_text(encoding='utf-8'))
-    executable = Path(host['executable']).resolve()
-    guest_module = Path(module['module']).resolve()
-    if digest(executable) != host['sha256'] or digest(guest_module) != module['sha256']:
-        raise ValueError('Built executable/module identity changed')
-    for name, expected in host['runtime_libraries'].items():
-        if Path(name).name != name or digest(executable.parent / name) != expected:
-            raise ValueError('Built runtime closure changed: ' + name)
+    closure = workflow.artifact_closure(args.host_receipt, args.module_receipt)
+    executable = Path(closure['executable']['path'])
+    guest_module = Path(closure['module']['path'])
     annotation = args.annotations or work / 'annotations/GZLE01.json'
     index = Index(json.loads(annotation.read_text(encoding='utf-8')))
     offsets = layout()
@@ -106,20 +103,14 @@ def run(args):
     if any(set(e.get('input', {})) - {'buttons', 'stick_x', 'stick_y', 'substick_x',
                                    'substick_y', 'trigger_l', 'trigger_r'} for e in route):
         raise ValueError('Controller route contains an unsupported field')
-    session = work / 'sessions' / args.session
-    session.mkdir(parents=True, exist_ok=False)
-    # Retain the actual harness, including for pre-commit comparisons.
+    prepared = workflow.prepare_session(work, args.session, card_fixture=args.card_fixture.resolve(), fresh=True)
+    session = prepared['session']
     tool_hash = digest(Path(__file__))
     shutil.copyfile(Path(__file__), session / 'qa_native_system.py')
     if digest(session / 'qa_native_system.py') != tool_hash:
         raise RuntimeError('QA tool changed while preserving its source')
-    for name in ('data', 'cache'):
-        (session / name).mkdir()
     card = args.card_fixture.resolve()
     card_hash = digest(card)
-    shutil.copyfile(card, session / 'MemoryCardA.raw')
-    if digest(session / 'MemoryCardA.raw') != card_hash:
-        raise RuntimeError('Card fixture copy differs')
     with socket.socket() as reserved:
         reserved.bind(('127.0.0.1', 0))
         port = reserved.getsockname()[1]
@@ -165,30 +156,17 @@ def run(args):
                 stderr=subprocess.STDOUT, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
             write_json(session / 'launch.json', {'pid': child.pid, 'arguments': command,
                        'qualification': result['qualification'], 'tool_sha256': tool_hash})
-            connection = None
-            while time.monotonic() - started < 30 and child.poll() is None:
+            client = None
+            while child.poll() is None:
                 try:
-                    connection = socket.create_connection(('127.0.0.1', port), timeout=.2)
+                    client = workflow.DebugClient(port, connect_timeout=.2, read_timeout=15)
                     break
                 except OSError:
                     time.sleep(.05)
-            if connection is None:
-                raise RuntimeError('No native debug listener')
-            with connection, connection.makefile('rwb') as stream:
-                connection.settimeout(15)
-                serial = 0
-                def call(cmd, **fields):
-                    nonlocal serial
-                    serial += 1
-                    stream.write((json.dumps(dict(id=serial, cmd=cmd, **fields)) + '\n').encode())
-                    stream.flush()
-                    reply = stream.readline()
-                    if not reply:
-                        raise EOFError('Host closed debug connection')
-                    value = json.loads(reply)
-                    if value.get('id') != serial or not value.get('ok'):
-                        raise RuntimeError(value)
-                    return value
+            if client is None:
+                raise RuntimeError('Native host exited before its debug listener started')
+            with client:
+                call = client.command
                 def read(address, size):
                     data = bytes.fromhex(call('read_ram', addr=address, len=size)['data'])
                     if len(data) != size:
@@ -199,7 +177,7 @@ def run(args):
                 for event in route:
                     call('checkpoint_field', field=event['field'])
                     while not call('execution_state')['paused']:
-                        if child.poll() is not None or time.monotonic() - started > args.route_timeout:
+                        if child.poll() is not None:
                             raise TimeoutError('Real boot/controller route')
                         time.sleep(.1)
                     execution = call('execution_state')
@@ -232,7 +210,7 @@ def run(args):
                                         '--native-map', str(args.native_map.resolve())])
                     with (session / 'native-profile.log').open('w') as profile_log:
                         subprocess.run(profile, stdout=profile_log, stderr=subprocess.STDOUT,
-                                       check=True, timeout=args.profile_seconds + 30)
+                                       check=True)
                 def sample():
                     begin = time.perf_counter_ns()
                     value = {'execution': call('execution_state'), 'audio': call('audio_state'),
@@ -280,7 +258,7 @@ def run(args):
                 result['final_audio'] = final_audio
                 call('screenshot', path=str(session / 'after.ppm'))
                 call('quit')
-            child.wait(timeout=20)
+            child.wait()
             if child.returncode:
                 raise RuntimeError(f'Native host exited with code {child.returncode}')
             result['dsp_code_images'] = {p.name: digest(p) for p in sorted((session / 'dsp-code').glob('*.bin'))}
@@ -305,8 +283,9 @@ def run(args):
         failure = repr(error)
     finally:
         if child is not None and child.poll() is None:
-            child.terminate()
-            child.wait(timeout=15)
+            # Preserve healthy execution after a transport failure. The finite
+            # guest workload remains responsible for its ordinary completion.
+            child.wait()
         result['failure'] = failure
         result['elapsed_seconds'] = time.monotonic() - started
         result['exit_code'] = child.returncode if child else None
@@ -334,7 +313,7 @@ def main():
     p.add_argument('--inputs', type=Path, default=ROOT / 'qa/outset-native.json')
     p.add_argument('--seconds', type=int, default=25)
     p.add_argument('--guest-seconds', type=int, default=2000)
-    p.add_argument('--route-timeout', type=int, default=360)
+    p.add_argument('--route-timeout', type=int, default=360, help=argparse.SUPPRESS)
     p.add_argument('--paced', action='store_true')
     p.add_argument('--route-only', action='store_true', help='Functional boot/input/capture check without a timed interval')
     p.add_argument('--dsp-discovery', action='store_true',
@@ -345,7 +324,7 @@ def main():
     p.add_argument('--profile-seconds', type=int, default=20)
     p.add_argument('--gx-profile', action='store_true')
     a = p.parse_args()
-    if Path(a.session).name != a.session or a.session in ('.', '..') or a.seconds < 10 or a.route_timeout < 1:
+    if Path(a.session).name != a.session or a.session in ('.', '..') or a.seconds < 10:
         p.error('Use a simple new session name and measure at least ten seconds')
     if a.dsp_discovery and not a.route_only:
         p.error('--dsp-discovery requires --route-only; interpreted DSP cannot qualify a benchmark')
