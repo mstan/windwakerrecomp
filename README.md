@@ -15,6 +15,10 @@ copies and a fresh guarded CPU/firmware build. The older gameplay measurements
 do not establish performance for this candidate. The next handoff is a normal
 window with normal audio for owner validation of the actual game.
 
+Preparation utilities are pinned separately in `gcnllr-tools`; initialize them
+with `git submodule update --init gcnllr-tools`. They share disc, artifact,
+request and dependency guards while the `gcnllr` runtime pin stays independent.
+
 ## Build
 
 Supply your own GZLE01 revision 0 disc and firmware directory containing

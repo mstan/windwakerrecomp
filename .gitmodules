@@ -4,3 +4,6 @@
 [submodule "third_party/tww"]
 	path = third_party/tww
 	url = https://github.com/zeldaret/tww.git
+[submodule "gcnllr-tools"]
+	path = gcnllr-tools
+	url = git@github.com:mstan/gcnllr.git

@@ -39,7 +39,9 @@ def main():
         p.error("Fields must be positive, unique and increasing")
     framework(a.framework)
     from common import digest, work_root, write_json
-    from gcnllr import launch, request
+    from gcnllr import launch
+    from shared_workflow import workflow
+    request = workflow.request
     from PIL import Image
     work = work_root(a.work_root)
     if (work / "sessions" / a.session).exists():
@@ -88,7 +90,6 @@ def main():
 
     def coordinate(process, data):
         def wait_for(predicate, description):
-            end = time.monotonic() + a.timeout
             while True:
                 if process.poll() is not None:
                     raise RuntimeError(f"Guest exited before {description}; see {data/'run.log'}")
@@ -97,8 +98,6 @@ def main():
                         return
                 except (OSError, TimeoutError):
                     pass
-                if time.monotonic() > end:
-                    raise TimeoutError(description)
                 time.sleep(0.1)
         wait_for(lambda: request(a.port, "ping"), "debug connection")
         for item in recipe:

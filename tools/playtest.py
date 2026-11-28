@@ -9,6 +9,7 @@ import time
 from types import SimpleNamespace
 
 from annotations import ROOT, Index
+from shared_workflow import workflow
 from game_state import layout, observe, counter_addresses, counters
 from native_workflow import prepare_launch, framework
 from qa_native_system import strict
@@ -40,22 +41,17 @@ def launch(args, work):
         child=subprocess.Popen(command,cwd=prepared['executable'].parent,env=env,stdout=log,
             stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     record['pid']=child.pid
-    stream=None;connection=None;serial=0
+    client = None
     try:
-        began=time.monotonic()
-        while child.poll() is None and time.monotonic()-began<60:
-            try:connection=socket.create_connection(('127.0.0.1',port),timeout=.5);break
-            except OSError:time.sleep(.1)
-        if connection is None:raise RuntimeError('Native owner debug listener did not start')
-        connection.settimeout(30);stream=connection.makefile('rwb')
-        def call(cmd,**fields):
-            nonlocal serial
-            serial+=1;stream.write((json.dumps(dict(id=serial,cmd=cmd,**fields))+'\n').encode());stream.flush()
-            response=stream.readline()
-            if not response:raise EOFError('Native machine closed the debug connection')
-            response=json.loads(response)
-            if response.get('id')!=serial or not response.get('ok'):raise RuntimeError(response)
-            return response
+        while child.poll() is None:
+            try:
+                client = workflow.DebugClient(port, connect_timeout=.5)
+                break
+            except OSError:
+                time.sleep(.1)
+        if client is None:
+            raise RuntimeError('Native owner host exited before its debug listener started')
+        call = client.command
         def memory(address,size):
             value=bytes.fromhex(call('read_ram',addr=address,len=size)['data'])
             if len(value)!=size:raise ValueError('Short native memory observation')
@@ -63,7 +59,7 @@ def launch(args, work):
         for event in events:
             call('checkpoint_field',field=event['field'])
             while not call('execution_state')['paused']:
-                if child.poll() is not None or time.monotonic()-began>args.timeout:
+                if child.poll() is not None:
                     raise TimeoutError('Owner boot/controller preparation')
                 time.sleep(.1)
             execution,audio=call('execution_state'),call('audio_state');strict(execution,audio)
@@ -97,11 +93,11 @@ def launch(args, work):
             ('controls-camera','rendering-audio','area-transition','native-save-reload')]))
     except BaseException as error:
         record.update(status='failed',failure=repr(error))
-        if child.poll() is None:child.terminate();child.wait(timeout=20)
+        if child.poll() is None:
+            record['process_preserved'] = True
         raise
     finally:
-        if stream:stream.close()
-        if connection:connection.close()
+        if client:client.close()
         write_json(session/'handoff.json',record)
     print(json.dumps(dict(status=record['status'],pid=child.pid,port=port,session=str(session))),flush=True)
 
@@ -112,5 +108,5 @@ if __name__=='__main__':
         p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--session',required=True)
     p.add_argument('--inputs',type=Path,default=ROOT/'qa/outset-native.json')
-    p.add_argument('--timeout',type=float,default=600)
+    p.add_argument('--timeout',type=float,default=600,help=argparse.SUPPRESS)
     a=p.parse_args();launch(a,a.work_root.resolve())

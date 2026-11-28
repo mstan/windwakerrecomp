@@ -9,11 +9,13 @@ import json
 import os
 from pathlib import Path
 import shutil
-import socket
 import subprocess
 import sys
 import time
 from annotations import PROFILE, ROOT, checked_checkout
+from shared_workflow import workflow
+
+request = workflow.request
 
 
 def framework(args):
@@ -26,6 +28,7 @@ def framework(args):
 def build(args, work):
     path = framework(args)
     from common import digest, write_json
+    workflow.validate_original_identity(args.disc, PROFILE)
     from ww import write_annotations
     cmd = [sys.executable, str(path / 'tools/native_title.py'), '--framework', str(path),
            '--profile', str(ROOT / 'title.json'), '--work-root', str(work),
@@ -87,19 +90,6 @@ def qa(args, work):
     subprocess.run(cmd, check=True)
 
 
-def request(port, method, **params):
-    """Actual native-machine wire protocol, including fail-closed errors."""
-    with socket.create_connection(('127.0.0.1', port), timeout=5) as sock:
-        stream = sock.makefile('rwb')
-        stream.write((json.dumps(dict(id=1, cmd=method, **params)) + '\n').encode())
-        stream.flush()
-        reply = stream.readline()
-        if not reply:
-            raise EOFError('Native machine closed the debug connection')
-        value = json.loads(reply)
-        if value.get('id') != 1 or not value.get('ok'):
-            raise RuntimeError(value)
-        return value
 
 
 def prepare_launch(args, work, *, start_paused=False):
@@ -118,27 +108,10 @@ def prepare_launch(args, work, *, start_paused=False):
             raise ValueError('Native build receipt changed')
     host = json.loads(Path(candidate['host_receipt']['path']).read_text(encoding='utf-8'))
     module = json.loads(Path(candidate['module_receipt']['path']).read_text(encoding='utf-8'))
-    executable, cpu_module = Path(host['executable']), Path(module['module'])
-    if digest(executable) != host['sha256'] or digest(cpu_module) != module['sha256']:
-        raise ValueError('Native executable/module changed')
-    for name, expected in host['runtime_libraries'].items():
-        if Path(name).name != name or digest(executable.parent / name) != expected:
-            raise ValueError('Native runtime library changed: ' + name)
-    if Path(args.session).name != args.session or args.session in ('.', '..'):
-        raise ValueError('Use one simple session name')
-    session = work / 'sessions' / args.session
-    session.mkdir(parents=True, exist_ok=True)
-    data, cache = session / 'data', session / 'cache'
-    data.mkdir(exist_ok=True); cache.mkdir(exist_ok=True)
-    card = session / 'MemoryCardA.raw'
-    if args.card_fixture and not card.exists():
-        source_hash = digest(args.card_fixture)
-        # Exclusive creation never overwrites persistent progress, even if a
-        # second launcher starts the same session concurrently.
-        with args.card_fixture.open('rb') as source, card.open('xb') as target:
-            shutil.copyfileobj(source, target)
-        if digest(card) != source_hash or digest(args.card_fixture) != source_hash:
-            raise ValueError('Memory-card fixture changed while copying')
+    closure = workflow.artifact_closure(candidate['host_receipt']['path'], candidate['module_receipt']['path'])
+    executable, cpu_module = Path(closure['executable']['path']), Path(closure['module']['path'])
+    prepared = workflow.prepare_session(work, args.session, card_fixture=args.card_fixture)
+    session, data, cache, card = (prepared[key] for key in ('session', 'data', 'cache', 'card'))
     command = [str(executable), str(args.bios / 'ipl.bin'), '--boot', '--module', str(cpu_module),
                '--disc', str(args.disc.resolve()), '--graphics', str(data), str(cache),
                '--card-a', str(card), '--debug-port', str(args.port),
