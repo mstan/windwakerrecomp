@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from annotations import Index, dol_sections, ingest, rel_sections, splits, symbols, validate_metadata
-from ww import live_bindings
+from annotations import live_bindings
 
 
 class AnnotationTests(unittest.TestCase):
