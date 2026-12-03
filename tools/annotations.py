@@ -249,3 +249,36 @@ class Index:
         else:
             result = self.lookup(0, None, address)
         return {**result, "pc": f"0x{address:08X}"}
+
+
+def live_bindings(request, port, index):
+    """Read the guest's current OSModuleInfo list, not cached native bindings."""
+    def memory(address, size):
+        result = request(port, "read_ram", addr=address, len=size)
+        data = bytes.fromhex(result["data"])
+        if len(data) != size:
+            raise ValueError("Truncated guest memory observation")
+        return data
+    def u32(data, offset):
+        return int.from_bytes(data[offset:offset + 4], "big")
+    header = u32(memory(0x800030C8, 4), 0)
+    visited, result = set(), []
+    while header:
+        if header in visited or len(visited) >= 1024 or header % 4 or not 0x80000000 <= header <= 0x817FFFC0:
+            raise ValueError("Invalid/cyclic live module list")
+        visited.add(header)
+        data = memory(header, 0x40)
+        module_id, count, table = u32(data, 0), u32(data, 12), u32(data, 16)
+        if module_id not in index.modules or not 1 <= count <= 64 or not 0x80000000 <= table <= 0x81800000 - count * 8:
+            raise ValueError("Unknown/invalid live module")
+        sections = memory(table, count * 8)
+        for s in index.modules[module_id]["sections"]:
+            if s["index"] >= count:
+                raise ValueError("Missing live module section")
+            start, size = u32(sections, s["index"] * 8) & ~3, u32(sections, s["index"] * 8 + 4)
+            if size != s["size"] or (size and not 0x80000000 <= start <= 0x81800000 - size):
+                raise ValueError("Live module extent differs from verified annotation")
+            if size:
+                result.append({"module_id": module_id, "section": s["index"], "start": start, "size": size})
+        header = u32(data, 4)
+    return result
