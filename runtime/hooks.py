@@ -31,6 +31,9 @@ def after_dol(output, profile, options):
     for address in ('0x802D0F2C','0x801A5B9C','0x801D0524'):
         hooks[address]=scope('ww_wide_center_begin')
     hooks['0x802D1180']=scope('ww_wide_full_begin')
+    # J3D title models are queued before the ordinary pane pass. Correct the
+    # actual 2D model buffer draw, leaving world/sky draw buffers untouched.
+    hooks['0x802ECCE4']=scope('ww_wide_model_begin')
     for address,kind in (('0x80048660',0),('0x8004EE88',1),
                          ('0x8004F0BC',2),('0x8004F214',2),
                          ('0x8004F3C0',3),('0x8004DC1C',4),('0x8004E698',5)):

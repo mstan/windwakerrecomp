@@ -45,3 +45,16 @@ those in the original disc's RELS.arc. Thread continuation and loader bindings
 come from the pinned Wind Waker annotations. Older experimental title renderers
 are not part of this configuration. See STATUS.md and qa/OWNER-PLAYTEST.md
 for integration status and review scenarios.
+
+The pinned zeldaret/tww decomp also supplies a structural annotation overlay:
+symbol names and extents, section classifications and source-file mappings.
+The shared generator checks original object identities and keeps REL locations
+module/section-relative. It adds readable comments to generated functions;
+it does not replace original code with decompiled C or assert C matching.
+To export the metadata from prepared original inputs without building:
+
+```powershell
+python gcnllr/tools/title.py --title title.json annotations --work-root WORK --checkout third_party/tww --output WORK/annotations
+```
+
+See [the shared overlay documentation](gcnllr/docs/DECOMP-OVERLAYS.md).

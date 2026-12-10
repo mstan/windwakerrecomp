@@ -6,6 +6,7 @@
   "dol_sha256": "680e347ef8c77739165908cc6a375e5af714f354494daca17a1c34e53c275bec",
   "annotation_commit": "98153338b05ed71e7cf36537759cb67895898bf9",
   "annotation_config": "config/GZLE01/config.yml",
+  "annotation_overlay": true,
   "boot_route": "real-reset-ipl-retail-apploader-dol-rel",
   "application": {
     "executable": "The Legend of Zelda The Wind Waker",
