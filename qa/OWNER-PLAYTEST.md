@@ -11,7 +11,7 @@ return to gameplay. Enter and leave a nearby building or area. HUD groups should
 keep their anchors throughout their animations, menus and maps should remain
 aligned with their cursors, and fades should cover the whole screen. Report
 clipping, stretching, misplaced elements or a layout that changes after closing
-a screen. These cases remain pending until reviewed.
+a screen.
 
 ## Original migration check
 

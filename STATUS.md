@@ -1,18 +1,19 @@
-# Current migration
+# Current integration
 
-2026-12-09: the title is moving to the current merged gcnllr function-native
-producer and shared HLE configuration used by Prime 2. The title declares its
-own verified loader/input/thread bindings and original REL archive; it does
-not import the older experimental renderer. The optimized Release candidate builds and reaches Outset through the normal
-launcher Play action. A brief rendered gameplay check shows advancing frames,
-no runtime failure and sensible speed. The shared SDK-vector recognition fix
-is merged in gcnllr PR #20. The title pins that merged default-branch commit.
-Further gameplay validation is ongoing.
+2026-12-10: the title uses the merged gcnllr function-native producer and shared
+HLE configuration used by Prime 2. It declares its verified loader/input/thread
+bindings and original REL archive, without the older experimental renderer.
+The optimized build reaches Outset through the launcher's normal Play action.
+Adaptive widescreen defaults to Fit to screen, with fixed 16:9, 21:9 and 32:9
+choices, proportional HUD anchors, and shared menu/map framing and clipping.
+The shared launcher provides memory-card A/B tabs, 2×/3×/4× internal resolution
+and the existing frame interpolation. The engine pin includes these changes
+from its default branch.
 Startup interpreter coverage remains incomplete; the gameplay check recorded
 no additional CPU interpreter work. Native saves and prior accepted evidence
 remain preserved.
 
-The checkpoints below describe older candidates, not acceptance of this one.
+The checkpoints below describe older candidates.
 
 # Status
 
