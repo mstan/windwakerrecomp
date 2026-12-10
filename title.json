@@ -13,7 +13,7 @@
     "receipt": "integrated-title/build.json",
     "cover": "assets/boxart.png",
     "players": 1,
-    "widescreen": false
+    "widescreen": true
   },
   "build": {
     "recipe": "function-native",
@@ -30,6 +30,9 @@
       "persistent_geometry": true
     },
     "hooks": "runtime/hooks.py",
+    "sources": {
+      "DR_NATIVE_TITLE_HUD_SOURCE": "runtime/widescreen.c"
+    },
     "function_arguments": [
       "function_native.replay_pad_read",
       "function_native.os_link",
@@ -42,6 +45,7 @@
     ]
   },
   "rel_count": 415,
+  "display_pixel_aspect_address": "0x803B9A08",
   "annotation_repository": "https://github.com/zeldaret/tww",
   "function_native": {
     "replay_pad_read": "0x80315A20",
