@@ -45,7 +45,7 @@
   "annotation_repository": "https://github.com/zeldaret/tww",
   "function_native": {
     "replay_pad_read": "0x80315A20",
-    "os_link": "0x80305424",
+    "os_link": "0x80305144",
     "os_unlink": "0x803056BC",
     "timebase_wait": "0",
     "wait_digest": "0",
