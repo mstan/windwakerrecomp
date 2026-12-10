@@ -2,8 +2,9 @@
 
 This title uses the pinned **gcnllr** engine, its recomp-ui launcher, build entry
 and packager. This repository supplies the original disc identity, title data,
-art and game-specific hook bodies. Native execution is the default; counted
-instruction fallback continues when compiled code is unavailable.
+art and game-specific hook bodies. Function-native execution with shared HLE memory, graphics and sound services
+is the default. Any instruction fallback or native miss is a reported coverage
+gap, not an accepted native route.
 
 Supply your original GZLE01 USA revision 0 disc and GameCube firmware directory containing
 `ipl.bin`. Native HLE sound needs no additional firmware. Original files
@@ -12,12 +13,12 @@ Generated code and build output stay outside the source tree.
 
 ```powershell
 git submodule update --init --recursive
-python gcnllr/tools/title.py --title title.json build --disc ORIGINAL.iso --bios FIRMWARE --work-root WORK --cache SHARED_CACHE --jobs 2
+python gcnllr/tools/title.py --title title.json build --disc ORIGINAL.iso --bios FIRMWARE --work-root WORK --cache SHARED_CACHE --jobs 8 --quality release
 ```
 
 The engine fetches pinned annotation/compiler source and derives its inputs.
-Windows uses MinGW-w64. Local builds use the quick configuration; add
-`--quality release` for an optimized package build. `--development` explicitly
+Windows uses MinGW-w64. Use optimized Release builds for every owner review
+and player package. The quick configuration is for agent engineering only. `--development` explicitly
 adds development diagnostics; player builds have rings/listeners off.
 
 Open the title executable in `WORK/launcher`. Choose the original disc and IPL,
@@ -32,3 +33,9 @@ python gcnllr/tools/title.py --title title.json package --work-root WORK --outpu
 Packages contain compiled code and launcher resources. Players supply their own
 disc and firmware; native saves and settings are separate from build output.
 Build success does not establish a gameplay or performance Pass.
+
+The shared producer compiles the verified DOL and all 415 REL modules, including
+those in the original disc's RELS.arc. Thread continuation and loader bindings
+come from the pinned Wind Waker annotations. Older experimental title renderers
+are not part of this configuration. Current human acceptance is pending; see
+STATUS.md and qa/OWNER-PLAYTEST.md.

@@ -16,6 +16,41 @@
     "widescreen": false
   },
   "build": {
-    "recipe": "block-native"
+    "recipe": "function-native",
+    "rel_archives": [
+      "RELS.arc"
+    ],
+    "selections": {
+      "function_stack_spans": true,
+      "service_stack": "native-memory",
+      "memory_cache": "visible",
+      "gx_copies": "gpu-owned",
+      "gx_frame_packets": true,
+      "gx_one_copy": true,
+      "persistent_geometry": true
+    },
+    "hooks": "runtime/hooks.py",
+    "function_arguments": [
+      "function_native.replay_pad_read",
+      "function_native.os_link",
+      "function_native.os_unlink",
+      "function_native.timebase_wait",
+      "function_native.wait_digest",
+      "function_native.clock_digest",
+      "function_native.thread_save",
+      "function_native.thread_rfi"
+    ]
+  },
+  "rel_count": 415,
+  "annotation_repository": "https://github.com/zeldaret/tww",
+  "function_native": {
+    "replay_pad_read": "0x80315A20",
+    "os_link": "0x80305144",
+    "os_unlink": "0x803056BC",
+    "timebase_wait": "0",
+    "wait_digest": "0",
+    "clock_digest": "0",
+    "thread_save": "0x80307EA8",
+    "thread_rfi": "0x80303B24"
   }
 }
