@@ -24,7 +24,13 @@ adds development diagnostics; player builds have rings/listeners off.
 Open the title executable in `WORK/launcher`. Choose the original disc and IPL,
 then **Play**. The launcher remembers player settings and preserves native
 memory-card progress. Its **Mods** page offers the features supported by the
-prepared runtime. Widescreen, where supported, defaults to Fit to screen.
+prepared runtime. Widescreen defaults to **Fit to screen**, with fixed 16:9,
+21:9 and 32:9 options. It widens the camera view, keeps the HUD at its original
+proportions and anchors its side groups to the screen edges. Pause menus remain
+centered; the original animations and full-screen transitions are preserved.
+Memory cards A and B use separate tabs. **Internal resolution** offers 2×,
+3× and 4× rendering; **Frame interpolation** uses the engine's existing
+60/120 fps presentation. Both mods preserve saved player choices.
 
 ```powershell
 python gcnllr/tools/title.py --title title.json package --work-root WORK --output OUTPUT
@@ -37,5 +43,5 @@ Build success does not establish a gameplay or performance Pass.
 The shared producer compiles the verified DOL and all 415 REL modules, including
 those in the original disc's RELS.arc. Thread continuation and loader bindings
 come from the pinned Wind Waker annotations. Older experimental title renderers
-are not part of this configuration. Current human acceptance is pending; see
-STATUS.md and qa/OWNER-PLAYTEST.md.
+are not part of this configuration. See STATUS.md and qa/OWNER-PLAYTEST.md
+for integration status and review scenarios.
