@@ -93,6 +93,14 @@ u32 ww_wide_full_begin(DrNativeCpu* cpu) {
     /* Full-screen colors remain full-screen, including fade transitions. */
     return dr_native_ui_view_begin(cpu,1.f,0.f);
 }
+u32 ww_wide_model_begin(DrNativeCpu* cpu) {
+    /* g_dComIfG_gameInfo + drawlist (0x5D1C) + mpOpaList2D (0x38).
+     * model_draw queues the title boat and logo here; its own return occurs
+     * before any geometry is emitted. The buffer's draw is the scope boundary. */
+    const u32 buffer=word(cpu,0x803CA95Cu);
+    return buffer && cpu->gpr[3]==buffer ?
+        dr_native_ui_view_begin(cpu,aspect(cpu),0.f) : UINT32_MAX;
+}
 void ww_wide_end(DrNativeCpu* cpu,u32 token) {dr_native_ui_view_end(cpu,token);}
 void ww_wide_camera(DrNativeCpu* cpu,u32 camera) {
     u8* p=ram(cpu,camera+0x848u,4);

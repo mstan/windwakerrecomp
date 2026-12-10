@@ -1,5 +1,12 @@
 # Current integration
 
+2026-12-10: the shared pinned decomp overlay now preserves source-unit ranges,
+section classifications and symbol extents for the DOL and all 415 RELs.
+Original object identities and range bounds pass the source-only import.
+Title-screen models queued in the dedicated 2D draw buffer now use the shared
+centered proportion correction. The optimized title-screen visual check passes;
+the prior gameplay, pause and transition checks remain accepted.
+
 2026-12-10: the title uses the merged gcnllr function-native producer and shared
 HLE configuration used by Prime 2. It declares its verified loader/input/thread
 bindings and original REL archive, without the older experimental renderer.

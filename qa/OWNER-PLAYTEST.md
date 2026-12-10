@@ -1,5 +1,14 @@
 # Wind Waker owner check
 
+## Title-screen proportions
+
+At the title screen, use Fit to screen in a wide window. The Zelda logo, boat
+and clouds around the logo should retain their original proportions and stay
+centered while the background fills the screen. Resize the window and enter
+the file-selection screen; title artwork and menu text should remain aligned.
+This is a separate check from the already accepted gameplay, pause and area
+transition behavior.
+
 ## Adaptive widescreen candidate
 
 Use the native review selector for separate results. Check Fit to screen first:
