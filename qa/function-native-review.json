@@ -1,0 +1,32 @@
+[
+  {
+    "id": "controls",
+    "name": "1. Load and control Link",
+    "steps": "Open the launcher, choose your controller in Controllers and press Play. Resume the paused game. Load the supplied Outset save, move Link and rotate the camera.",
+    "expected": "The game loads, movement and camera respond correctly, and controls remain usable."
+  },
+  {
+    "id": "presentation",
+    "name": "2. Picture and sound",
+    "steps": "Look around Outset, walk near buildings and listen to music and effects. Open and close the game menu and talk to a nearby character.",
+    "expected": "Characters, terrain, text and effects display correctly. Music and effects are continuous and play at the expected speed."
+  },
+  {
+    "id": "transition",
+    "name": "3. Enter and leave an area",
+    "steps": "Enter a nearby house, move around inside and return outside.",
+    "expected": "Both transitions finish, with the correct scene, controls and sound afterward."
+  },
+  {
+    "id": "ocean",
+    "name": "4. Ocean appearance — follow-up",
+    "steps": "When a suitable sailing save is prepared, inspect waves, reflections and foam and sail through an area transition. Defer if this setup is not available.",
+    "expected": "The sea has its expected animated detail and transitions remain playable. This case is independent of the Outset checks."
+  },
+  {
+    "id": "persistence",
+    "name": "5. Save and reload — follow-up",
+    "steps": "Save through the game menu using this isolated review profile. Close the game normally, reopen the launcher with the same profile and load the save.",
+    "expected": "The saved progress returns correctly. The original source memory card remains untouched."
+  }
+]

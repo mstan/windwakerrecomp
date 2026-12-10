@@ -1,3 +1,14 @@
+# Current migration
+
+2026-12-09: the title is moving to the current merged gcnllr function-native
+producer and shared HLE configuration used by Prime 2. The title declares its
+own verified loader/input/thread bindings and original REL archive; it does
+not import the older experimental renderer. Optimized build, normal launcher
+Play startup and individual owner acceptance are pending. Native saves and
+prior accepted evidence remain preserved.
+
+The checkpoints below describe older candidates, not acceptance of this one.
+
 # Status
 
 2026-10-28 owner checkpoint: the framework's first-class direct Aurora BIOS
