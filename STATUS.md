@@ -3,9 +3,13 @@
 2026-12-09: the title is moving to the current merged gcnllr function-native
 producer and shared HLE configuration used by Prime 2. The title declares its
 own verified loader/input/thread bindings and original REL archive; it does
-not import the older experimental renderer. Optimized build, normal launcher
-Play startup and individual owner acceptance are pending. Native saves and
-prior accepted evidence remain preserved.
+not import the older experimental renderer. The optimized Release candidate builds and reaches Outset through the normal
+launcher Play action. A brief rendered gameplay check shows advancing frames,
+no runtime failure and sensible speed. The shared SDK-vector recognition fix
+is under review in gcnllr PR #20; individual owner acceptance is pending.
+Startup interpreter coverage remains incomplete; the gameplay check recorded
+no additional CPU interpreter work. Native saves and prior accepted evidence
+remain preserved.
 
 The checkpoints below describe older candidates, not acceptance of this one.
 
