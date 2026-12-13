@@ -7,6 +7,9 @@ This is a fresh title on gcnllr. Execute the real reset/IPL, retail apploader,
 DOL and guest-loaded RELs. Do not launch a standalone upstream executable as
 the deliverable. Keep the optimized defaults and functioning LLE service
 implementations interchangeable at build time; follow gcnllr/docs/HLE.md.
+Build only through `gcnllr/tools/title.py build`; tuned host choices live in
+title.json `build.selections` (GPU-owned copies included). Title tools observe
+and qualify; they never build or select providers.
 Development interpreter coverage is allowed and must be counted. Accepted
 native routes require zero interpreter execution and unresolved native misses.
 

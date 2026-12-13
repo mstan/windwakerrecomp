@@ -1,5 +1,23 @@
 # Current integration
 
+2026-12-12: engine pin advanced from `7a4697e` to main `28d8750` (GPU-owned
+texture copies are the engine default). The candidate below was built at
+`545d674`; `28d8750` differs from it in build tools and docs only and has not
+been built for this title. `gcnllr/tools/title.py build` is the only build; title.json
+`build.selections` declares GPU-owned display and texture copies
+(`gx_copies: gpu-owned`), frame packets, one-copy GX, persistent geometry,
+visible memory epochs, the native-memory service stack and stack spans. The
+optimized development build honours all of them (`GCNLLR_GPU_OWNED_TEXTURES=ON`).
+The hidden, muted `tools/qa_route.py` route with the Outset card copy reached
+controllable Outset (`sea`, room 44): stick input moved Link, 3,903 GPU texture
+hits, zero incompatible or materialized texture copies, 8 GPU readbacks, no
+machine, DSP or GX failure. Startup still interprets 2,083,643 CPU
+instructions from four low-memory/IPL entries, so the native route is not
+accepted. Picture, sound, speed, transitions and saves still need owner review.
+The pre-unify firmware module/provider selections are not declared: game
+builds do not import the IPL providers that `native-gx-inline`, firmware
+spans and bounded timing require (see gcnllr docs/FIRMWARE.md).
+
 2026-12-10: the shared pinned decomp overlay now preserves source-unit ranges,
 section classifications and symbol extents for the DOL and all 415 RELs.
 Original object identities and range bounds pass the source-only import.

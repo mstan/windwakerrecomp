@@ -11,11 +11,14 @@ def main():
     staged = subprocess.check_output(["git", "ls-files", "--cached", "-z"], cwd=ROOT).decode().split("\0")
     failures = [p for p in staged if p and (Path(p).suffix.lower() in forbidden or
                 ".rep/" in p or p.startswith(("work/", "build/", "media/", "annotations/generated/")))]
-    for relative, pin in (("gcnllr", PROFILE["framework_commit"]), ("third_party/tww", PROFILE["annotation_commit"])):
-        checked_checkout(ROOT / relative, pin)
+    # The engine pin is its staged gitlink (build receipts record the commit
+    # actually compiled); the annotation pin is also declared in title.json.
+    for relative, pin in (("gcnllr", None), ("third_party/tww", PROFILE["annotation_commit"])):
         entry = subprocess.check_output(["git", "ls-files", "--stage", "--", relative], cwd=ROOT, text=True).split()
-        if entry[:2] != ["160000", pin]:
+        if entry[:1] != ["160000"] or (pin is not None and entry[1] != pin):
             failures.append(f"Staged gitlink differs from declared pin: {relative}")
+            continue
+        checked_checkout(ROOT / relative, entry[1])
         if not (ROOT / relative / "LICENSE").is_file():
             failures.append(f"Missing dependency license: {relative}")
     if failures:

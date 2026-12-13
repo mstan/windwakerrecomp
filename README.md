@@ -16,6 +16,14 @@ git submodule update --init --recursive
 python gcnllr/tools/title.py --title title.json build --disc ORIGINAL.iso --bios FIRMWARE --work-root WORK --cache SHARED_CACHE --jobs 8 --quality release
 ```
 
+This is the only build entry. `title.json` `build.selections` holds the tuned
+host configuration: GPU-owned display and texture copies (`gx_copies:
+gpu-owned`), single frame packets, one-copy GX, persistent geometry, visible
+memory epochs, the native-memory service stack and generated stack spans. The
+build forwards every selection, fails on one it cannot honour and records them
+in the receipt; packaging refuses a runtime whose receipt differs. See the
+engine README for the selection names.
+
 The engine fetches pinned annotation/compiler source and derives its inputs.
 Windows uses MinGW-w64. Use optimized Release builds for every owner review
 and player package. The quick configuration is for agent engineering only. `--development` explicitly
@@ -45,6 +53,18 @@ those in the original disc's RELS.arc. Thread continuation and loader bindings
 come from the pinned Wind Waker annotations. Older experimental title renderers
 are not part of this configuration. See STATUS.md and qa/OWNER-PLAYTEST.md
 for integration status and review scenarios.
+
+A `--development` build can run the bounded boot route hidden and muted:
+
+```powershell
+python tools/qa_route.py --work-root WORK --bios FIRMWARE --disc ORIGINAL.iso --profile NEW_PROFILE --card-fixture CARD.raw
+```
+
+It starts the engine's Play entry in the background on a fresh profile with a
+copy of the card, applies the field-timed inputs in `qa/outset-native.json` and
+writes state, decomp-annotated game state, framebuffer captures and the exit
+report under `NEW_PROFILE/qa-route`. These are observations, not a gameplay,
+speed or audio pass.
 
 The pinned zeldaret/tww decomp also supplies a structural annotation overlay:
 symbol names and extents, section classifications and source-file mappings.
