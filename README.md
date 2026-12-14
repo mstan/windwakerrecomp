@@ -1,5 +1,40 @@
 # The Legend of Zelda: The Wind Waker
 
+[Download the Windows x64 release](https://github.com/mstan/windwakerrecomp/releases/latest) · [Tingle Tuner](#tingle-tuner) · [Build from source](#build-from-source)
+
+## Outset Island
+
+**Ultrawide · 21:9**
+
+![Link on the pier at Outset Island in 21:9](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/outset-21x9.png)
+
+| Original · 4:3 | Widescreen · 16:9 |
+| :---: | :---: |
+| ![Outset Island in the original 4:3 view](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/outset-4x3.png) | ![Outset Island with a wider 16:9 field of view](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/outset-16x9.png) |
+
+Choose **Mods → GameCube Display → Widescreen** to follow the window or
+pick a fixed aspect ratio. Turn Widescreen off for the original 4:3 view.
+
+## Tingle Tuner
+
+Player 1 controls Link. Leave the **Player 2** controller type set to **None** for
+single-screen play. To use the Tingle Tuner, choose **Game Boy Advance**
+for Player 2 and assign a keyboard or second controller. Use the tuner in
+the game and confirm the call to Tingle. The handheld screen opens when
+the transfer finishes. Closing that screen disconnects the tuner for the
+rest of the session. Your choice is remembered the next time you play.
+
+Under **Mods** in **GBA Display**, **GBA internal resolution** scales the tuner
+from 1× to 4× independently of **GameCube Display**. The tuner keeps its
+original 3:2 aspect ratio. Fit to screen applies to the main game only.
+
+| Calling Tingle | Connected on Outset Island |
+| :---: | :---: |
+| ![Link uses the Tingle Tuner on the pier](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/gamecube-calling.png) | ![Wind Waker confirms that Tingle has appeared](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/gamecube-connected.png) |
+| ![Tingle floats into view on the GBA while the call connects](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/tuner-calling.png) | ![The GBA shows Link's position and a message from Tingle](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/tuner-outset.png) |
+
+## Build from source
+
 This title uses the pinned **gcnllr** engine, its recomp-ui launcher, build entry
 and packager. This repository supplies the original disc identity, title data,
 art and game-specific hook bodies. Function-native execution with shared HLE memory, graphics and sound services
@@ -36,26 +71,13 @@ prepared runtime. Widescreen defaults to **Fit to screen**, with fixed 16:9,
 21:9 and 32:9 options. It widens the camera view, keeps the HUD at its original
 proportions and anchors its side groups to the screen edges. Pause menus remain
 centered; the original animations and full-screen transitions are preserved.
-Memory cards A and B use separate tabs. **GameCube internal resolution** offers 2×,
+Memory cards A and B use separate tabs. **GameCube internal resolution** offers 1×, 2×,
 3× and 4× rendering; **GameCube frame interpolation** uses the engine's existing
 60/120 fps presentation. Both mods preserve saved player choices.
 
 ```powershell
 python gcnllr/tools/title.py --title title.json package --work-root WORK --output OUTPUT
 ```
-
-## Tingle Tuner
-
-Player 1 controls Link. Leave the **Player 2** controller type set to **None** for
-single-screen play. To use the Tingle Tuner, choose **Game Boy Advance**
-for Player 2 and assign a keyboard or second controller. Use the tuner in
-the game and confirm the call to Tingle. The handheld screen opens when
-the transfer finishes. Closing that screen disconnects the tuner for the
-rest of the session. Your choice is remembered the next time you play.
-
-Under **Mods** in **GBA Display**, **GBA internal resolution** scales the tuner
-from 1× to 4× independently of **GameCube Display**. The tuner keeps its
-original 3:2 aspect ratio. Fit to screen applies to the main game only.
 
 Packages contain compiled code and launcher resources. Players supply their own
 disc and firmware; native saves and settings are separate from build output.
