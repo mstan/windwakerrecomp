@@ -36,8 +36,8 @@ prepared runtime. Widescreen defaults to **Fit to screen**, with fixed 16:9,
 21:9 and 32:9 options. It widens the camera view, keeps the HUD at its original
 proportions and anchors its side groups to the screen edges. Pause menus remain
 centered; the original animations and full-screen transitions are preserved.
-Memory cards A and B use separate tabs. **Internal resolution** offers 2Ã—,
-3Ã— and 4Ã— rendering; **Frame interpolation** uses the engine's existing
+Memory cards A and B use separate tabs. **GameCube internal resolution** offers 2×,
+3× and 4× rendering; **GameCube frame interpolation** uses the engine's existing
 60/120 fps presentation. Both mods preserve saved player choices.
 
 ```powershell
@@ -54,7 +54,7 @@ the transfer finishes. Closing that screen disconnects the tuner for the
 rest of the session. Your choice is remembered the next time you play.
 
 Under **Mods** in **GBA Display**, **GBA internal resolution** scales the tuner
-from 1x to 4x independently of **GameCube Display**. The tuner keeps its
+from 1× to 4× independently of **GameCube Display**. The tuner keeps its
 original 3:2 aspect ratio. Fit to screen applies to the main game only.
 
 Packages contain compiled code and launcher resources. Players supply their own
