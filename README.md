@@ -36,13 +36,26 @@ prepared runtime. Widescreen defaults to **Fit to screen**, with fixed 16:9,
 21:9 and 32:9 options. It widens the camera view, keeps the HUD at its original
 proportions and anchors its side groups to the screen edges. Pause menus remain
 centered; the original animations and full-screen transitions are preserved.
-Memory cards A and B use separate tabs. **Internal resolution** offers 2×,
-3× and 4× rendering; **Frame interpolation** uses the engine's existing
+Memory cards A and B use separate tabs. **Internal resolution** offers 2Ã—,
+3Ã— and 4Ã— rendering; **Frame interpolation** uses the engine's existing
 60/120 fps presentation. Both mods preserve saved player choices.
 
 ```powershell
 python gcnllr/tools/title.py --title title.json package --work-root WORK --output OUTPUT
 ```
+
+## Tingle Tuner
+
+Player 1 controls Link. Leave the **Player 2** controller type set to **None** for
+single-screen play. To use the Tingle Tuner, choose **Game Boy Advance**
+for Player 2 and assign a keyboard or second controller. Use the tuner in
+the game and confirm the call to Tingle. The handheld screen opens when
+the transfer finishes. Closing that screen disconnects the tuner for the
+rest of the session. Your choice is remembered the next time you play.
+
+Under **Mods** in **GBA Display**, **GBA internal resolution** scales the tuner
+from 1x to 4x independently of **GameCube Display**. The tuner keeps its
+original 3:2 aspect ratio. Fit to screen applies to the main game only.
 
 Packages contain compiled code and launcher resources. Players supply their own
 disc and firmware; native saves and settings are separate from build output.

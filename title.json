@@ -13,11 +13,29 @@
     "profile_name": "The Legend of Zelda The Wind Waker",
     "receipt": "integrated-title/build.json",
     "cover": "assets/boxart.png",
-    "players": 1,
+    "players": 2,
     "widescreen": true
   },
   "build": {
     "recipe": "function-native",
+    "gba_link": {
+      "ports": 2,
+      "accessory_port": 2,
+      "file": "res/Gba/client_u.bin",
+      "reserved_word": true,
+      "sha256": "dd5e7bf0d18958a61d0b64b30e8a47b07c9a39c48a4cfef667908de1231108a7",
+      "expand": {
+        "offset": 420,
+        "address": "0x0201b000",
+        "sha256": "c92b30dfc66710a3a3ad9529256114fc876771e58b1d8d96ea65d487f2adda24"
+      },
+      "entries": {
+        "0x020000e0": "arm",
+        "0x0201b000": "arm",
+        "0x0201b0fc": "arm",
+        "0x0201b20c": "thumb"
+      }
+    },
     "rel_archives": [
       "RELS.arc"
     ],
