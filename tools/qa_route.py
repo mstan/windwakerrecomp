@@ -152,7 +152,7 @@ def native_route(execution, audio):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--work-root", type=Path, required=True)
-    p.add_argument("--bios", type=Path, required=True, help="Original IPL or its directory")
+    p.add_argument("--bios", type=Path, help="Original IPL or its directory for an IPL build")
     p.add_argument("--disc", type=Path, required=True)
     p.add_argument("--profile", type=Path, required=True, help="A new, empty profile directory")
     p.add_argument("--card-fixture", type=Path, help="Raw card copied into the profile as card A; never written")
@@ -192,9 +192,11 @@ def main(argv=None):
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
     command = [sys.executable, "-B", str(ENGINE / "tools/title.py"), "--title", str(ROOT / "title.json"), "play",
-               "--work-root", str(work), "--bios", str(a.bios.resolve(strict=True)),
+               "--work-root", str(work),
                "--disc", str(a.disc.resolve(strict=True)), "--profile", str(profile),
                "--port", str(port), "--background"]
+    if a.bios is not None:
+        command.extend(("--bios", str(a.bios.resolve(strict=True))))
     write_json(evidence / "route-inputs.json", {"inputs": str(a.inputs), "steps": steps, "command": command})
     write_json(evidence / "game-layout-provenance.json", offsets)
     observations, completed, problem = [], False, None

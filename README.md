@@ -41,14 +41,13 @@ art and game-specific hook bodies. Function-native execution with shared HLE mem
 is the default. Any instruction fallback or native miss is a reported coverage
 gap, not an accepted native route.
 
-Supply your original GZLE01 USA revision 0 disc and GameCube firmware directory containing
-`ipl.bin`. Native HLE sound needs no additional firmware. Original files
-are read-only inputs.
+Supply your original GZLE01 USA revision 0 disc as a read-only input.
+Builds from this revision start without `ipl.bin`. Older downloads may still ask for it.
 Generated code and build output stay outside the source tree.
 
 ```powershell
 git submodule update --init --recursive
-python gcnllr/tools/title.py --title title.json build --disc ORIGINAL.iso --bios FIRMWARE --work-root WORK --cache SHARED_CACHE --jobs 8 --quality release
+python gcnllr/tools/title.py --title title.json build --disc ORIGINAL.iso --work-root WORK --cache SHARED_CACHE --jobs 8 --quality release
 ```
 
 This is the only build entry. `title.json` `build.selections` holds the tuned
@@ -64,7 +63,7 @@ Windows uses MinGW-w64. Use optimized Release builds for every owner review
 and player package. The quick configuration is for agent engineering only. `--development` explicitly
 adds development diagnostics; player builds have rings/listeners off.
 
-Open the title executable in `WORK/launcher`. Choose the original disc and IPL,
+Open the title executable in `WORK/launcher`. Choose the original disc,
 then **Play**. The launcher remembers player settings and preserves native
 memory-card progress. Its **Mods** page offers the features supported by the
 prepared runtime. Widescreen defaults to **Fit to screen**, with fixed 16:9,
@@ -80,7 +79,7 @@ python gcnllr/tools/title.py --title title.json package --work-root WORK --outpu
 ```
 
 Packages contain compiled code and launcher resources. Players supply their own
-disc and firmware; native saves and settings are separate from build output.
+disc. Native saves and settings are separate from build output.
 Build success does not establish a gameplay or performance Pass.
 
 The shared producer compiles the verified DOL and all 415 REL modules, including
@@ -92,7 +91,7 @@ for integration status and review scenarios.
 A `--development` build can run the bounded boot route hidden and muted:
 
 ```powershell
-python tools/qa_route.py --work-root WORK --bios FIRMWARE --disc ORIGINAL.iso --profile NEW_PROFILE --card-fixture CARD.raw
+python tools/qa_route.py --work-root WORK --disc ORIGINAL.iso --profile NEW_PROFILE --card-fixture CARD.raw
 ```
 
 It starts the engine's Play entry in the background on a fresh profile with a

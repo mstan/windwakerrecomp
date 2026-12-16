@@ -1,5 +1,9 @@
 # Current integration
 
+2026-12-16: gcnllr main `b1d0e5b` defaults to booting through the disc apploader
+without an IPL. The optimized development build loaded a memory-card save
+on Outset Island, saved again and showed the new local time on restart.
+
 2026-12-12: engine pin advanced from `7a4697e` to main `28d8750` (GPU-owned
 texture copies are the engine default). The candidate below was built at
 `545d674`; `28d8750` differs from it in build tools and docs only and has not
