@@ -43,6 +43,8 @@ gap, not an accepted native route.
 
 Supply your original GZLE01 USA revision 0 disc as a read-only input.
 Builds from this revision start without `ipl.bin`. Older downloads may still ask for it.
+Install stable Rust and Cargo on the build machine. The engine builds the
+shared decoder for the Tingle Tuner during generation.
 Generated code and build output stay outside the source tree.
 
 ```powershell
