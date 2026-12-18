@@ -1,16 +1,23 @@
 # The Legend of Zelda: The Wind Waker
 
-[Download the Windows x64 release](https://github.com/mstan/windwakerrecomp/releases/latest) · [Tingle Tuner](#tingle-tuner) · [Build from source](#build-from-source)
+> [!WARNING]
+> **Early preview — playtesters wanted**
+>
+> This game boots and appears to run well, but hasn’t been tested from start to finish.
+>
+> We’re sharing the source to show what [gcnllr](https://github.com/mstan/gcnllr) can do and find early playtesters. Build from source or [join RAID](https://discord.gg/Ad9BwSzctP) to request a playtest build.
+
+[Tingle Tuner](#tingle-tuner) · [Build from source](#build-from-source)
 
 ## Outset Island
 
 **Ultrawide · 21:9**
 
-![Link on the pier at Outset Island in 21:9](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/outset-21x9.png)
+![Link on the pier at Outset Island in 21:9](docs/screenshots/outset-21x9.png)
 
 | Original · 4:3 | Widescreen · 16:9 |
 | :---: | :---: |
-| ![Outset Island in the original 4:3 view](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/outset-4x3.png) | ![Outset Island with a wider 16:9 field of view](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/outset-16x9.png) |
+| ![Outset Island in the original 4:3 view](docs/screenshots/outset-4x3.png) | ![Outset Island with a wider 16:9 field of view](docs/screenshots/outset-16x9.png) |
 
 Choose **Mods → GameCube Display → Widescreen** to follow the window or
 pick a fixed aspect ratio. Turn Widescreen off for the original 4:3 view.
@@ -30,8 +37,8 @@ original 3:2 aspect ratio. Fit to screen applies to the main game only.
 
 | Calling Tingle | Connected on Outset Island |
 | :---: | :---: |
-| ![Link uses the Tingle Tuner on the pier](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/gamecube-calling.png) | ![Wind Waker confirms that Tingle has appeared](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/gamecube-connected.png) |
-| ![Tingle floats into view on the GBA while the call connects](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/tuner-calling.png) | ![The GBA shows Link's position and a message from Tingle](https://github.com/mstan/windwakerrecomp/releases/download/v0.2.0/tuner-outset.png) |
+| ![Link uses the Tingle Tuner on the pier](docs/screenshots/gamecube-calling.png) | ![Wind Waker confirms that Tingle has appeared](docs/screenshots/gamecube-connected.png) |
+| ![Tingle floats into view on the GBA while the call connects](docs/screenshots/tuner-calling.png) | ![The GBA shows Link's position and a message from Tingle](docs/screenshots/tuner-outset.png) |
 
 ## Build from source
 
@@ -42,7 +49,7 @@ is the default. Any instruction fallback or native miss is a reported coverage
 gap, not an accepted native route.
 
 Supply your original GZLE01 USA revision 0 disc as a read-only input.
-Builds from this revision start without `ipl.bin`. Older downloads may still ask for it.
+Builds from this revision start without `ipl.bin`. Older playtest builds may still ask for it.
 Install stable Rust and Cargo on the build machine. The engine builds the
 shared decoder for the Tingle Tuner during generation.
 Generated code and build output stay outside the source tree.
@@ -114,3 +121,13 @@ python gcnllr/tools/title.py --title title.json annotations --work-root WORK --c
 ```
 
 See [the shared overlay documentation](gcnllr/docs/DECOMP-OVERLAYS.md).
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
