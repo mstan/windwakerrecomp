@@ -7,6 +7,9 @@
 >
 > We’re sharing the source to show what [gcnllr](https://github.com/mstan/gcnllr) can do and find early playtesters. Build from source or [join RAID](https://discord.gg/Ad9BwSzctP) to request a playtest build.
 
+> [!NOTE]
+> This bare-bones version of The Wind Waker is a byproduct of work on [gcnllr](https://github.com/mstan/gcnllr), a general-purpose GameCube recompiler. If you want a more fully featured PC port, check out other projects dedicated to The Wind Waker.
+
 [Tingle Tuner](#tingle-tuner) · [Build from source](#build-from-source)
 
 ## Outset Island
